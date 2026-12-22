@@ -1,20 +1,66 @@
 syntax = "proto3";
 
 package cvc.transcription.auth.v1;
+
 import "cvc/transcription/util/problem.proto";
+import "cvc/transcription/auth/v1/types.proto";
 
 service Auth {
+
+  // Login with your username and password
   rpc Login(LoginRequest) returns (LoginResponse);
+
+  // Watch your active sessions
+  rpc WatchSessions(GetSessionsRequest) returns (stream GetSessionsResponse);
+
+  // Get details about this session
+  rpc GetThisSession(GetThisSessionRequest) returns (GetThisSessionResponse);
+
+  // Logout of a specific session
+  rpc LogoutSomewhere(LogoutSomewhereRequest) returns (LogoutSomewhereResponse);
+
+  // Logout of all sessions
+  rpc LogoutEverywhere(LogoutEverywhereRequest) returns (LogoutEverywhereResponse);
 }
 
 message LoginRequest {
+  // Username of the person trying to login
   string username = 1;
+
+  // Password of the person trying to login
   string password = 2;
+
+  // Device the user is logging in on
+  string device = 3;
 }
 
 message LoginResponse {
   oneof result {
-    cvc.transcription.util.problem.Problem problem = 1;
-    string session_token = 2;
+    cvc.transcription.util.problem.Problem problem       = 1;
+    string                                 session_token = 2;
   }
 }
+
+message GetSessionsRequest {}
+
+message GetSessionsResponse {
+  repeated cvc.transcription.auth.v1.Session sessions = 1;
+}
+
+message GetThisSessionRequest {}
+
+message GetThisSessionResponse {
+  Session session = 1;
+}
+
+message LogoutSomewhereRequest {
+  string session_uuid = 1;
+}
+
+message LogoutSomewhereResponse {
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message LogoutEverywhereRequest {}
+
+message LogoutEverywhereResponse {}

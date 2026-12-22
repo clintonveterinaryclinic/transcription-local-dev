@@ -1,0 +1,20 @@
+info:
+  name: Logout Somewhere
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.auth.v1.Auth/LogoutSomewhere
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/auth/v1/auth.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "session_uuid": ""
+        }
+  auth: inherit

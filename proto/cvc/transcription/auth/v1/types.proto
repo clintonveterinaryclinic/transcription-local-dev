@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package cvc.transcription.auth.v1;
+
+message Session {
+  // UUID of the session
+  string uuid = 1;
+
+  // Approximate expiration of the session in epoch seconds
+  int64 expiration = 2;
+
+  // User provided device name
+  string device = 3;
+}

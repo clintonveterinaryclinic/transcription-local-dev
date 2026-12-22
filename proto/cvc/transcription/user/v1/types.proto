@@ -3,6 +3,17 @@ syntax = "proto3";
 package cvc.transcription.user.v1;
 
 message User {
-  string username = 1;
+  string         uuid       = 1;
+  string         first_name = 2;
+  string         last_name  = 3;
+  string         alias      = 4;
+  optional int32 user_code  = 5;
+  Privileges     privileges = 6;
 }
 
+enum Privileges {
+  GUEST  = 0;
+  STAFF  = 1;
+  DOCTOR = 2;
+  ADMIN  = 3;
+}

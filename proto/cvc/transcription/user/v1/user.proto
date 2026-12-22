@@ -16,7 +16,7 @@ message RegisterRequest {
 }
 
 message RegisterResponse {
-  optional cvc.transcription.util.problem.Problem problem = 1;
+  repeated cvc.transcription.util.problem.Problem problem = 1;
 }
 
 message GetMyDetailsRequest {}

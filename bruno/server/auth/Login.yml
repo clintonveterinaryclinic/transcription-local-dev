@@ -13,6 +13,7 @@ grpc:
       message: |-
         {
           "username": "username",
-          "password": "password"
+          "password": "password",
+          "device": "bruno"
         }
   auth: inherit
