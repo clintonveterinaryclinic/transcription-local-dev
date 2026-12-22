@@ -1,0 +1,41 @@
+# Transcription Local Dev
+This repo is how the other transcription repos share information. If it's a resource that several repositories read and is only written to by a human, it goes in this repo.
+
+- `proto/`: Protobuf definitions
+- `bruno/`: Bruno collection
+- `env/`: Environment variables for local development. Never put real credentials here.
+- `docker-compose.yaml`: The docker compose stack
+
+## Repos
+| Repo | Purpose |
+| --- | --- |
+| `transcription-server` | Users, recordings and transcriptions |
+| `transcription-microphone` | Streams audio from a microphone |
+| `transcription-flutter-frontend` | Flutter frontend |
+
+## Forwarded Ports
+| Host Port | Protocol | Container | Service |
+| --- | --- | --- | --- |
+| 8052 | MongoDB | `mongodb` | Server |
+| 8081 | gRPC | `transcription-server` | Server |
+| 8082 | gRPC | `transcription-microphone` | Microphone |
+
+The gRPC ports come from each repo's dev container. MongoDB comes from the compose stack and is only reachable from your own machine.
+
+## Starting the databases
+From the `local-dev` directory:
+```
+docker network create cvc
+docker compose up -d --wait
+```
+The network only has to be created once. The dev containers also create it.
+
+## Protobuf
+Files live in `proto/cvc/transcription/<service>/<version>`. After changing a `.proto` file, run `apply` in a dev container terminal to regenerate the Go code. Pressing F5 does it too.
+
+## Changing something in this repo
+1. Commit and push inside the `local-dev` submodule.
+2. In each repo that needs the change, run `git submodule update --remote --merge`, then commit the new `local-dev` pin.
+
+## Bruno
+Open the `bruno` folder as a collection in [Bruno](https://www.usebruno.com/downloads). Any gRPC call you define should also be added there. Hosts and ports are variables on the `server` folder. After logging in, paste the session token into its `session-token` variable.

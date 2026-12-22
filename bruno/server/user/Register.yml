@@ -1,0 +1,18 @@
+info:
+  name: Register
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.user.v1.UserService/Register
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "username": "username",
+          "password": "password"
+        }
+  auth: inherit

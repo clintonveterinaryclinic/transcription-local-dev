@@ -1,0 +1,19 @@
+info:
+  name: server
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+  variables:
+    - name: server-grpc-host
+      value: localhost
+      description: Hostname of server
+    - name: server-grpc-port
+      value:
+        type: number
+        data: "8081"
+      description: Host port of server
+    - name: session-token
+      value: ""
+      description: Session token returned by Login

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package cvc.transcription.util;
+
+service Version {
+  rpc GetVersion(GetVersionRequest) returns (GetVersionResponse);
+}
+
+message GetVersionRequest {}
+
+message GetVersionResponse {
+  string version = 1;
+}

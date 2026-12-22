@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package cvc.transcription.user.v1;
+
+import "cvc/transcription/util/problem.proto";
+import "cvc/transcription/user/v1/types.proto";
+
+service UserService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc GetMyDetails(GetMyDetailsRequest) returns (GetMyDetailsResponse);
+}
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message RegisterResponse {
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message GetMyDetailsRequest {}
+
+message GetMyDetailsResponse {
+  cvc.transcription.user.v1.User details = 1;
+}

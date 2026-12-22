@@ -1,0 +1,14 @@
+info:
+  name: Get Version
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.util.Version/GetVersion
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/util/version.proto
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit

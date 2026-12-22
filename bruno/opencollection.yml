@@ -1,0 +1,40 @@
+opencollection: 1.0.0
+
+info:
+  name: Transcription
+config:
+  protobuf:
+    protoFiles:
+      - type: file
+        path: ../proto/cvc/transcription/auth/v1/auth.proto
+      - type: file
+        path: ../proto/cvc/transcription/user/v1/user.proto
+      - type: file
+        path: ../proto/cvc/transcription/util/version.proto
+    importPaths:
+      - path: ../proto
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: md-session
+      value: x-session-token
+      description: Metadata key for session token
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    presets:
+      request:
+        type: grpc

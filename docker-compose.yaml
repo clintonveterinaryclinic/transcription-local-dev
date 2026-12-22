@@ -1,0 +1,38 @@
+name: transcription
+
+networks:
+  cvc:
+    external: true
+
+services:
+  mongodb:
+    image: mongo:8.0.4
+    networks:
+    - cvc
+    env_file:
+    - env/server/db.env
+    ports:
+    - "127.0.0.1:8052:27017"
+    volumes:
+    - mongodb-data:/data/db
+    entrypoint:
+    - bash
+    - -c
+    - |
+      rm -f /tmp/keyfile
+      echo "cvclocaldevreplicasetkey" > /tmp/keyfile
+      chmod 400 /tmp/keyfile
+      chown 999:999 /tmp/keyfile
+      exec docker-entrypoint.sh mongod --replSet rs0 --bind_ip_all --keyFile /tmp/keyfile
+    # Creates the replica set on first start, then reports healthy once it accepts writes
+    healthcheck:
+      test: >-
+        mongosh -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --quiet --eval "try { rs.status() } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb:27017'}]}) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 5s
+      timeout: 30s
+      start_period: 30s
+      start_interval: 1s
+      retries: 10
+
+volumes:
+  mongodb-data:

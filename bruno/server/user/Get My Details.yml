@@ -1,0 +1,17 @@
+info:
+  name: Get My Details
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.user.v1.UserService/GetMyDetails
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit

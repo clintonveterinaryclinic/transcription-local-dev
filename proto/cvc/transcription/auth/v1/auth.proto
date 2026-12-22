@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package cvc.transcription.auth.v1;
+import "cvc/transcription/util/problem.proto";
+
+service Auth {
+  rpc Login(LoginRequest) returns (LoginResponse);
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  oneof result {
+    cvc.transcription.util.problem.Problem problem = 1;
+    string session_token = 2;
+  }
+}

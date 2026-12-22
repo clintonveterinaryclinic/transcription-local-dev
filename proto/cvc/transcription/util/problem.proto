@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package cvc.transcription.util.problem;
+
+message Problem {
+  ProblemType problem_type = 1;
+  string message = 2;
+  string field = 3;
+}
+
+message ProblemList {
+  repeated Problem problems = 1;
+}
+
+enum ProblemType {
+  UNKNOWN = 0;
+  MISSING = 1;
+  INVALID = 2;
+}
