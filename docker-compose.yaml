@@ -12,7 +12,7 @@ services:
     env_file:
     - env/server/db.env
     ports:
-    - "127.0.0.1:8052:27017"
+    - "127.0.0.1:8050:27017"
     volumes:
     - mongodb-data:/data/db
     entrypoint:

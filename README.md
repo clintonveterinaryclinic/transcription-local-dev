@@ -16,7 +16,7 @@ This repo is how the other transcription repos share information. If it's a reso
 ## Forwarded Ports
 | Host Port | Protocol | Container | Service |
 | --- | --- | --- | --- |
-| 8052 | MongoDB | `mongodb` | Server |
+| 8050 | MongoDB | `mongodb` | Server |
 | 8081 | gRPC | `transcription-server` | Server |
 | 8082 | gRPC | `transcription-microphone` | Microphone |
 
