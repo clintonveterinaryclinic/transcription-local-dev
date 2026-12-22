@@ -3,12 +3,14 @@ syntax = "proto3";
 package cvc.transcription.user.v1;
 
 message User {
-  string         uuid       = 1;
-  string         first_name = 2;
-  string         last_name  = 3;
-  string         alias      = 4;
-  optional int32 user_code  = 5;
-  Privileges     privileges = 6;
+  string          uuid       = 1;
+  string          username   = 7;
+  string          first_name = 2;
+  string          last_name  = 3;
+  optional string alias      = 4;
+  optional int32  user_code  = 5;
+  Privileges      privileges = 6;
+  State           state      = 8;
 }
 
 enum Privileges {
@@ -16,4 +18,11 @@ enum Privileges {
   STAFF  = 1;
   DOCTOR = 2;
   ADMIN  = 3;
+}
+
+enum State {
+  // Zero is the default, so forgetting to set the state never approves someone
+  PENDING_APPROVAL = 0;
+  ACTIVE           = 1;
+  DELETED          = 3;
 }
