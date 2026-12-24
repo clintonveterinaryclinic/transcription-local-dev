@@ -21,7 +21,7 @@ message RegisterRequest {
   optional string alias      = 4;
 
   // Must be unique and positive
-  optional int32  user_code  = 5;
+  optional int32 user_code = 5;
 
   // Must be less than 32 ASCII characters
   string password = 6;
@@ -32,19 +32,24 @@ message RegisterResponse {
 }
 
 message LoginRequest {
-  // Username of the person trying to login
-  string username = 1;
+  oneof public {
+    // Username of the person trying to login
+    string username  = 1;
+
+    // User code of the user trying to login
+    int32  user_code = 2;
+  }
 
   // Password of the person trying to login
-  string password = 2;
+  string password = 3;
 
   // Device the user is logging in on
-  string device = 3;
+  string device = 4;
 }
 
 message LoginResponse {
   oneof result {
-    cvc.transcription.util.problem.ProblemList problem       = 1;
+    cvc.transcription.util.problem.ProblemList problems      = 1;
     string                                     session_token = 2;
   }
 }
