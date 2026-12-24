@@ -7,9 +7,6 @@ import "cvc/transcription/auth/v1/types.proto";
 
 service Auth {
 
-  // Login with your username and password
-  rpc Login(LoginRequest) returns (LoginResponse);
-
   // Watch your active sessions
   rpc WatchSessions(GetSessionsRequest) returns (stream GetSessionsResponse);
 
@@ -21,24 +18,6 @@ service Auth {
 
   // Logout of all sessions
   rpc LogoutEverywhere(LogoutEverywhereRequest) returns (LogoutEverywhereResponse);
-}
-
-message LoginRequest {
-  // Username of the person trying to login
-  string username = 1;
-
-  // Password of the person trying to login
-  string password = 2;
-
-  // Device the user is logging in on
-  string device = 3;
-}
-
-message LoginResponse {
-  oneof result {
-    cvc.transcription.util.problem.Problem problem       = 1;
-    string                                 session_token = 2;
-  }
 }
 
 message GetSessionsRequest {}

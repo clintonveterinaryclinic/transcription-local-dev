@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package cvc.transcription.util;
+
+import "cvc/transcription/util/color.proto";
+
+message Tag {
+  string name = 1;
+  cvc.transcription.util.Color color = 2;
+}
+
+message Tags {
+  repeated Tag tags = 1;
+}

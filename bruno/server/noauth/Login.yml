@@ -1,13 +1,13 @@
 info:
   name: Login
   type: grpc
-  seq: 1
+  seq: 2
 
 grpc:
   url: "{{server-grpc-host}}:{{server-grpc-port}}"
-  method: /cvc.transcription.auth.v1.Auth/Login
+  method: /cvc.transcription.noauth.v1.NoAuth/Login
   methodType: unary
-  protoFilePath: ../proto/cvc/transcription/auth/v1/auth.proto
+  protoFilePath: ../proto/cvc/transcription/noauth/v1/noauth.proto
   message:
     - title: message 1
       message: |-

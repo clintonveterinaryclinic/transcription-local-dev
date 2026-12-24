@@ -5,9 +5,9 @@ info:
 
 grpc:
   url: "{{server-grpc-host}}:{{server-grpc-port}}"
-  method: /cvc.transcription.user.v1.UserService/Register
+  method: /cvc.transcription.noauth.v1.NoAuth/Register
   methodType: unary
-  protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
+  protoFilePath: ../proto/cvc/transcription/noauth/v1/noauth.proto
   message:
     - title: message 1
       message: |-
@@ -16,6 +16,7 @@ grpc:
           "first_name": "Alex",
           "last_name": "Smith",
           "alias": "lex",
+          "user_code": 42,
           "password": "password"
         }
   auth: inherit

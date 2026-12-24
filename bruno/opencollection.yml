@@ -8,6 +8,8 @@ config:
       - type: file
         path: ../proto/cvc/transcription/auth/v1/auth.proto
       - type: file
+        path: ../proto/cvc/transcription/noauth/v1/noauth.proto
+      - type: file
         path: ../proto/cvc/transcription/user/v1/user.proto
       - type: file
         path: ../proto/cvc/transcription/util/version.proto
