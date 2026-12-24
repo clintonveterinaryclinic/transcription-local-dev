@@ -7,11 +7,15 @@ import "cvc/transcription/auth/v1/types.proto";
 
 service Auth {
 
-  // Watch your active sessions
+  // Watch your active sessions. Sends them right away, then again when they change
+  // or expire. The ones that expire first are at the top.
+  // Ends with UNAUTHENTICATED when this session does.
   rpc WatchSessions(GetSessionsRequest) returns (stream GetSessionsResponse);
 
   // Get details about this session
   rpc GetThisSession(GetThisSessionRequest) returns (GetThisSessionResponse);
+
+  rpc LogoutHere(LogoutHereRequest) returns (LogoutHereResponse);
 
   // Logout of a specific session
   rpc LogoutSomewhere(LogoutSomewhereRequest) returns (LogoutSomewhereResponse);
@@ -42,4 +46,12 @@ message LogoutSomewhereResponse {
 
 message LogoutEverywhereRequest {}
 
-message LogoutEverywhereResponse {}
+message LogoutEverywhereResponse {
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message LogoutHereRequest {}
+
+message LogoutHereResponse {
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}

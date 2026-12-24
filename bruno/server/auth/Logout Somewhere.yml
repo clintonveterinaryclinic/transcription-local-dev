@@ -1,7 +1,7 @@
 info:
   name: Logout Somewhere
   type: grpc
-  seq: 4
+  seq: 5
 
 grpc:
   url: "{{server-grpc-host}}:{{server-grpc-port}}"

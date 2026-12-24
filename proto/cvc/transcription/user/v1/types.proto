@@ -24,5 +24,6 @@ enum Privileges {
 enum State {
   PENDING_APPROVAL = 0;
   DELETED          = 1;
-  ACTIVE           = 2;
+  DISABLED         = 2;
+  ACTIVE           = 3;
 }

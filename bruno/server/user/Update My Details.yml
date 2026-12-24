@@ -1,11 +1,11 @@
 info:
-  name: Get My Details
+  name: Update My Details
   type: grpc
-  seq: 2
+  seq: 3
 
 grpc:
   url: "{{server-grpc-host}}:{{server-grpc-port}}"
-  method: /cvc.transcription.user.v1.UserService/GetMyDetails
+  method: /cvc.transcription.user.v1.UserService/UpdateMyDetails
   methodType: unary
   protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
   metadata:
@@ -13,5 +13,10 @@ grpc:
       value: "{{session-token}}"
   message:
     - title: message 1
-      message: "{}"
+      message: |-
+        {
+          "first_name": "Alexander",
+          "last_name": "  Smith   ",
+          "alias": "alex "
+        }
   auth: inherit

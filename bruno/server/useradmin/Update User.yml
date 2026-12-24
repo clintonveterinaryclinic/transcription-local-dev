@@ -1,0 +1,22 @@
+info:
+  name: Update User
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.user.v1.UserAdmin/UpdateUser
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_uuid": "00000000-0000-0000-0000-000000000000",
+          "first_name": "Alex",
+          "alias": "lex"
+        }
+  auth: inherit

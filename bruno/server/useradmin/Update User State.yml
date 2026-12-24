@@ -1,0 +1,21 @@
+info:
+  name: Update User State
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.user.v1.UserAdmin/UpdateUserState
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_uuid": "2a60ac43-a8d5-4c18-8ba5-e5cb4b0b9bf6",
+          "state": "ACTIVE"
+        }
+  auth: inherit

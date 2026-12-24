@@ -3,16 +3,41 @@ syntax = "proto3";
 package cvc.transcription.user.v1;
 
 import "cvc/transcription/user/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
 
 service UserService {
-  rpc GetMyDetails(GetMyDetailsRequest) returns (GetMyDetailsResponse);
+  // Watch my details. Sends them right away, then again every time they change.
+  // Ends with UNAUTHENTICATED when this session does.
+  rpc WatchMyDetails(WatchMyDetailsRequest) returns (stream WatchMyDetailsResponse);
 
+  // Update details about the user.
+  rpc UpdateMyDetails(UpdateMyDetailsRequest) returns (UpdateMyDetailsResponse);
+
+  // Search for users based on the requesters permissions.
   rpc SearchForUser(SearchForUserRequest) returns (SearchForUserResponse);
 }
 
-message GetMyDetailsRequest {}
+// Manage other users. Every request needs ADMIN privileges.
+service UserAdmin {
+  // Search for users in every state.
+  rpc SearchForUser(SearchForUserRequest) returns (SearchForUserResponse);
 
-message GetMyDetailsResponse {
+  // Update the details of a user. Only changes the fields that are sent.
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+
+  // Change the password of a user and log them out everywhere. Doesn't work on admins.
+  rpc ChangeUserPassword(ChangeUserPasswordRequest) returns (ChangeUserPasswordResponse);
+
+  // Approve, disable, or delete a user, and log them out everywhere. Admins can only be active or disabled.
+  rpc UpdateUserState(UpdateUserStateRequest) returns (UpdateUserStateResponse);
+
+  // Change the privileges of a user. The privileges of an admin can't be lowered.
+  rpc UpdateUserPermissions(UpdateUserPermissionsRequest) returns (UpdateUserPermissionsResponse);
+}
+
+message WatchMyDetailsRequest {}
+
+message WatchMyDetailsResponse {
   cvc.transcription.user.v1.User details = 1;
 }
 
@@ -22,4 +47,67 @@ message SearchForUserRequest {
 
 message SearchForUserResponse {
   repeated cvc.transcription.user.v1.User users = 1;
+}
+
+message UpdateMyDetailsRequest {
+  optional string first_name = 1;
+  optional string last_name  = 2;
+  optional string alias      = 3;
+}
+
+message UpdateMyDetailsResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    User                                       user     = 2;
+  }
+}
+
+message UpdateUserRequest {
+  string          user_uuid  = 1;
+  optional string first_name = 2;
+  optional string last_name  = 3;
+  optional string alias      = 4;
+}
+
+message UpdateUserResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    User                                       user     = 2;
+  }
+}
+
+message ChangeUserPasswordRequest {
+  string user_uuid = 1;
+  string password  = 2;
+}
+
+message ChangeUserPasswordResponse {
+  // Not set if the password was changed
+  optional cvc.transcription.util.problem.ProblemList problems = 1;
+}
+
+message UpdateUserStateRequest {
+  string         user_uuid = 1;
+  // Required. Optional so leaving it out isn't the same as PENDING_APPROVAL.
+  optional State state     = 2;
+}
+
+message UpdateUserStateResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    User                                       user     = 2;
+  }
+}
+
+message UpdateUserPermissionsRequest {
+  string              user_uuid  = 1;
+  // Required. Optional so leaving it out isn't the same as NONE.
+  optional Privileges privileges = 2;
+}
+
+message UpdateUserPermissionsResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    User                                       user     = 2;
+  }
 }

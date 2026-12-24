@@ -1,0 +1,17 @@
+info:
+  name: Logout Here
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.auth.v1.Auth/LogoutHere
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/auth/v1/auth.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
