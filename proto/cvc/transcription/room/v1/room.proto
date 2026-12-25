@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package cvc.transcription.room.v1;
+
+import "cvc/transcription/room/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
+
+// For interacting with rooms
+service RoomService {
+  // Watch every room. Sends all of them right away, then all of them again every
+  // time one changes. Sorted by name.
+  // Ends with UNAUTHENTICATED when this session does.
+  rpc WatchRooms(WatchRoomsRequest) returns (stream WatchRoomsResponse);
+
+  // Add a room. Needs ADMIN privileges.
+  rpc AddRoom(AddRoomRequest) returns (AddRoomResponse);
+
+  // Change a room. Only changes the fields that are sent. Needs ADMIN privileges.
+  rpc EditRoom(EditRoomRequest) returns (EditRoomResponse);
+
+  // Delete a room. Can't be undone. Needs ADMIN privileges.
+  rpc DeleteRoom(DeleteRoomRequest) returns (DeleteRoomResponse);
+}
+
+message WatchRoomsRequest {}
+
+message WatchRoomsResponse {
+  // Every room, not only what changed. Empty if there are none.
+  repeated Room rooms = 1;
+}
+
+message AddRoomRequest {
+  // Must be unique
+  string                  name       = 1;
+
+  // Can be left out, and set later
+  optional RoomMicrophone microphone = 2;
+}
+
+message AddRoomResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Room                                       room     = 2;
+  }
+}
+
+message EditRoomRequest {
+  string                  room_uuid  = 1;
+
+  // Must be unique
+  optional string         name       = 2;
+
+  // Send an empty one to remove it from the room
+  optional RoomMicrophone microphone = 3;
+}
+
+message EditRoomResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Room                                       room     = 2;
+  }
+}
+
+message DeleteRoomRequest {
+  string room_uuid = 1;
+}
+
+message DeleteRoomResponse {
+  // Not set if the room was deleted
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}

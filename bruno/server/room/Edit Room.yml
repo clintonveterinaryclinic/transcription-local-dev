@@ -1,0 +1,41 @@
+info:
+  name: Edit Room
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.room.v1.RoomService/EditRoom
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/room/v1/room.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "room_uuid": "00000000-0000-0000-0000-000000000000",
+          "name": "Exam 2"
+        }
+  auth: inherit
+
+docs: |-
+  Changes a room. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Only the fields you send are changed, so leave out the ones that should stay the same.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `room_uuid` | Yes | The room to change. Replace the zeros with a `uuid` from **Watch Rooms**. |
+  | `name` | No | Can't be blank |
+  | `microphone` | No | The `microphone_server_uuid` and `microphone_uuid` of a microphone that is plugged in. Send `{}` to remove it from the room. |
+
+  ## Response
+  One of these:
+  - `room`: The room after the change
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was changed.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `UNAVAILABLE`: The name is taken, or the microphone is used in another room
+    - `NOT_FOUND`: The room, the microphone, or its server doesn't exist

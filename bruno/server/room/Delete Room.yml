@@ -1,0 +1,33 @@
+info:
+  name: Delete Room
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.room.v1.RoomService/DeleteRoom
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/room/v1/room.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "room_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Deletes a room. This can't be undone. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `room_uuid` | Yes | The room to delete. Replace the zeros with a `uuid` from **Watch Rooms**. |
+
+  ## Response
+  `problem`: Why it wasn't deleted. Not set if it was.
+  - `INVALID_INPUT`: The UUID isn't valid
+  - `NOT_FOUND`: There is no room with this UUID

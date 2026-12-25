@@ -18,17 +18,21 @@ message ProblemList {
 // request, so user_code is USER_CODE. Requests share these.
 enum Field {
   // Never sent, field is left out instead
-  NO_FIELD     = 0;
-  USERNAME     = 1;
-  USER_CODE    = 2;
-  PASSWORD     = 3;
-  FIRST_NAME   = 4;
-  LAST_NAME    = 5;
-  ALIAS        = 6;
-  STATE        = 7;
-  PRIVILEGES   = 8;
-  USER_UUID    = 9;
-  SESSION_UUID = 10;
+  NO_FIELD               = 0;
+  USERNAME               = 1;
+  USER_CODE              = 2;
+  PASSWORD               = 3;
+  FIRST_NAME             = 4;
+  LAST_NAME              = 5;
+  ALIAS                  = 6;
+  STATE                  = 7;
+  PRIVILEGES             = 8;
+  USER_UUID              = 9;
+  SESSION_UUID           = 10;
+  ROOM_UUID              = 11;
+  NAME                   = 12;
+  MICROPHONE_SERVER_UUID = 13;
+  MICROPHONE_UUID        = 14;
 }
 
 enum ProblemType {

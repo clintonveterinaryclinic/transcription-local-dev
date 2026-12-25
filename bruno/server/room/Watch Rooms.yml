@@ -1,0 +1,32 @@
+info:
+  name: Watch Rooms
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.room.v1.RoomService/WatchRooms
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/room/v1/room.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Streams every room. Everyone who is logged in can use this. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Sends all of them right away, then all of them again every time one changes.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `rooms`: Every room, sorted by name. Each one has a `uuid`, a `name`, and a `microphone` if one was set.
+
+  ## When it ends
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `ResourceExhausted`: Too many streams are open on the server

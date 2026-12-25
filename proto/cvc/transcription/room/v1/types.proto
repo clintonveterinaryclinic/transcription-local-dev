@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package cvc.transcription.room.v1;
+
+message Room {
+  // Unique
+  string                  uuid       = 1;
+
+  // Unique
+  string                  name       = 2;
+
+  // The microphone in this room. Not set if it doesn't have one yet.
+  // A microphone can only be in one room.
+  optional RoomMicrophone microphone = 3;
+}
+
+// Which microphone a room uses. Needs both, because the UUID of a microphone is
+// only unique within its server.
+message RoomMicrophone {
+  string microphone_server_uuid = 1;
+  string microphone_uuid        = 2;
+}
