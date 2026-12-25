@@ -20,7 +20,7 @@ app  ──▶  transcription-server  ──▶  transcription-microphone (one f
                    ▼
                 MongoDB
 ```
-The app only talks to the transcription server, which passes requests about microphones on. The transcription server doesn't connect to the microphone servers yet.
+The app only talks to the transcription server. The transcription server stays connected to every microphone server that an admin added, and saves which microphones they have.
 
 ## Forwarded Ports
 | Host Port | Protocol | Container | Service |

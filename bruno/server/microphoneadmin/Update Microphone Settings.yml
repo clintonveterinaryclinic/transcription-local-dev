@@ -1,7 +1,7 @@
 info:
   name: Update Microphone Settings
   type: grpc
-  seq: 1
+  seq: 5
 
 grpc:
   url: "{{server-grpc-host}}:{{server-grpc-port}}"

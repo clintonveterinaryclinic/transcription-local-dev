@@ -5,14 +5,82 @@ package cvc.transcription.microphone.v1;
 import "cvc/transcription/microphone/v1/types.proto";
 import "cvc/transcription/util/problem.proto";
 
-// For managing the microphones of every microphone server. Runs on the
-// transcription server, which passes it on to the right microphone server.
+// For managing the microphone servers and their microphones. Runs on the
+// transcription server, which connects to the microphone servers.
 // Everything in here needs ADMIN privileges.
 service MicrophoneAdmin {
+  // Watch every microphone server, with its microphones. Sends all of them right
+  // away, then all of them again every time something changes, like a microphone
+  // that is plugged in or a server that goes offline. Sorted by name.
+  // Ends with PERMISSION_DENIED when this user isn't an admin anymore, and with
+  // UNAUTHENTICATED when this session ends.
+  rpc WatchMicrophoneServers(WatchMicrophoneServersRequest) returns (stream WatchMicrophoneServersResponse);
+
+  // Add a microphone server. It doesn't have to be online. The transcription server
+  // starts connecting to it right away, so watch them to see if that works.
+  rpc AddMicrophoneServer(AddMicrophoneServerRequest) returns (AddMicrophoneServerResponse);
+
+  // Change a microphone server. Only changes the fields that are sent.
+  // Rooms keep their microphones, also if the URL changes.
+  rpc EditMicrophoneServer(EditMicrophoneServerRequest) returns (EditMicrophoneServerResponse);
+
+  // Delete a microphone server. Rooms that use one of its microphones won't have a
+  // microphone anymore. Can't be undone.
+  rpc DeleteMicrophoneServer(DeleteMicrophoneServerRequest) returns (DeleteMicrophoneServerResponse);
+
   // Change the settings of a microphone that is plugged in. Only changes the fields
   // that are sent. Audio that is being streamed changes right away. The microphone
   // server saves them, so it has to be online.
   rpc UpdateMicrophoneSettings(UpdateMicrophoneSettingsRequest) returns (UpdateMicrophoneSettingsResponse);
+}
+
+message WatchMicrophoneServersRequest {}
+
+message WatchMicrophoneServersResponse {
+  // Every microphone server, not only what changed. Empty if there are none.
+  repeated MicrophoneServer microphone_servers = 1;
+}
+
+message AddMicrophoneServerRequest {
+  // Must be unique
+  string name = 1;
+
+  // Must be unique. See MicrophoneServer. Without a port, it's 80 for http and 443
+  // for https.
+  string url  = 2;
+}
+
+message AddMicrophoneServerResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems          = 1;
+    MicrophoneServer                           microphone_server = 2;
+  }
+}
+
+message EditMicrophoneServerRequest {
+  string          microphone_server_uuid = 1;
+
+  // Must be unique
+  optional string name                   = 2;
+
+  // Must be unique. See AddMicrophoneServerRequest
+  optional string url                    = 3;
+}
+
+message EditMicrophoneServerResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems          = 1;
+    MicrophoneServer                           microphone_server = 2;
+  }
+}
+
+message DeleteMicrophoneServerRequest {
+  string microphone_server_uuid = 1;
+}
+
+message DeleteMicrophoneServerResponse {
+  // Not set if the microphone server was deleted
+  optional cvc.transcription.util.problem.Problem problem = 1;
 }
 
 message UpdateMicrophoneSettingsRequest {

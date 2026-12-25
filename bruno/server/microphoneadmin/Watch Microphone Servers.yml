@@ -1,0 +1,40 @@
+info:
+  name: Watch Microphone Servers
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneAdmin/WatchMicrophoneServers
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Streams every microphone server, with its microphones. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Sends all of them right away, then all of them again every time something changes.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `microphone_servers`: Every microphone server, sorted by name. Each one has:
+  | Field | Description |
+  | --- | --- |
+  | `uuid` | Use it to edit or delete it |
+  | `name` | Unique |
+  | `url` | Where the transcription server connects to it |
+  | `microphones` | The ones that were available the last time it sent them, each with a `uuid`, `port`, and `name` |
+  | `online` | If the transcription server is connected to it right now. Left out if it isn't. |
+
+  ## When it ends
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `PermissionDenied`: You aren't an admin anymore
+  - `ResourceExhausted`: Too many streams are open on the server

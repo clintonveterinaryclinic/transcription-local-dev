@@ -36,6 +36,7 @@ enum Field {
   GAIN_DB                = 15;
   HIGH_PASS_HZ           = 16;
   LOW_PASS_HZ            = 17;
+  URL                    = 18;
 }
 
 enum ProblemType {

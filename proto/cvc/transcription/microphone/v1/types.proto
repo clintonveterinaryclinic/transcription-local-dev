@@ -50,4 +50,7 @@ message MicrophoneServer {
 
   // The ones that were available the last time it sent them
   repeated Microphone microphones = 4;
+
+  // If the transcription server is connected to it right now
+  bool                online      = 5;
 }

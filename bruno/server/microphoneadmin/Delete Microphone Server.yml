@@ -1,0 +1,33 @@
+info:
+  name: Delete Microphone Server
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneAdmin/DeleteMicrophoneServer
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "microphone_server_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Deletes a microphone server. This can't be undone. Rooms that use one of its microphones won't have a microphone anymore. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `microphone_server_uuid` | Yes | The one to delete. Replace the zeros with a `uuid` from **Watch Microphone Servers**. |
+
+  ## Response
+  `problem`: Why it wasn't deleted. Not set if it was.
+  - `INVALID_INPUT`: The UUID isn't valid
+  - `NOT_FOUND`: There is no microphone server with this UUID

@@ -1,0 +1,39 @@
+info:
+  name: Add Microphone Server
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneAdmin/AddMicrophoneServer
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "name": "Front desk",
+          "url": "http://transcription-microphone:50051"
+        }
+  auth: inherit
+
+docs: |-
+  Adds a microphone server. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  It doesn't have to be online. The transcription server starts connecting to it right away, so use **Watch Microphone Servers** to see if that works.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `name` | Yes | Unique. The allowed length is set in `env/server/server.env`. |
+  | `url` | Yes | Unique. Starts with `http://` or `https://`, and can end with a port. Without one, it's 80 or 443. The example is the dev container of `transcription-microphone`. |
+
+  ## Response
+  One of these:
+  - `microphone_server`: The new microphone server
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was added.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `UNAVAILABLE`: The name or URL is taken

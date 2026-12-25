@@ -1,0 +1,41 @@
+info:
+  name: Edit Microphone Server
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneAdmin/EditMicrophoneServer
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "microphone_server_uuid": "00000000-0000-0000-0000-000000000000",
+          "name": "Back office"
+        }
+  auth: inherit
+
+docs: |-
+  Changes a microphone server. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Only the fields you send are changed, so leave out the ones that should stay the same. Rooms keep their microphones, also if the URL changes.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `microphone_server_uuid` | Yes | The one to change. Replace the zeros with a `uuid` from **Watch Microphone Servers**. |
+  | `name` | No | Can't be blank |
+  | `url` | No | See **Add Microphone Server** |
+
+  ## Response
+  One of these:
+  - `microphone_server`: The microphone server after the change
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was changed.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `UNAVAILABLE`: The name or URL is taken
+    - `NOT_FOUND`: The microphone server doesn't exist
