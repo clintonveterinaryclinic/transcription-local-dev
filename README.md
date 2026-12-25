@@ -13,6 +13,15 @@ This repo is how the other transcription repos share information. If it's a reso
 | `transcription-microphone` | Finds the microphones that are plugged in. Will stream their audio later. |
 | `transcription-flutter-frontend` | Flutter frontend |
 
+They work together like this:
+```
+app  ──▶  transcription-server  ──▶  transcription-microphone (one for each computer with microphones)
+                   │
+                   ▼
+                MongoDB
+```
+The app only talks to the transcription server. The transcription server doesn't connect to the microphone servers yet.
+
 ## Forwarded Ports
 | Host Port | Protocol | Container | Service |
 | --- | --- | --- | --- |
@@ -30,8 +39,29 @@ docker compose up -d --wait
 ```
 The network only has to be created once. The dev containers also create it.
 
+This also makes the replica set, and the MongoDB account that the server uses, if they don't exist yet. Run `docker compose up -d --wait` again after pulling changes to `docker-compose.yaml` or `env/server/db.env`. Your data is kept.
+
+| Account | Used by |
+| --- | --- |
+| `MONGO_INITDB_ROOT_USERNAME` | You, to look around, and the tests of the server |
+| `MONGO_USERNAME` | The server. Can only use the `transcription` database. |
+
+To look around in the database:
+```
+docker compose exec mongodb bash -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin transcription'
+```
+
+## Env files
+| File | Used by |
+| --- | --- |
+| `env/common.env` | Ports of the server and the microphone server |
+| `env/server/server.env` | Settings of the server |
+| `env/server/db.env` | MongoDB and the server |
+
+What each setting does is in the README of the repo that uses it.
+
 ## Protobuf
-Files live in `proto/cvc/transcription/<service>/<version>`. After changing a `.proto` file, run `apply` in a dev container terminal to regenerate the Go code. Pressing F5 does it too.
+Files live in `proto/cvc/transcription/<service>/<version>`. After changing a `.proto` file, run `apply` in a dev container terminal to regenerate the Go code. Pressing F5 does it too. For the app, run `dart run tool/apply_proto.dart`.
 
 ## Changing something in this repo
 1. Commit and push inside the `local-dev` submodule.
