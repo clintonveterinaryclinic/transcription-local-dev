@@ -20,3 +20,25 @@ grpc:
           "password": "password"
         }
   auth: inherit
+
+docs: |-
+  Makes a new account. Anyone can use this, without a session.
+
+  The new user is `PENDING_APPROVAL`, and can't log in until an admin sets them to `ACTIVE` with **Update User State**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `username` | Yes | Used for logging in. Unique, not case sensitive, and can't be changed later. |
+  | `first_name` | Yes | |
+  | `last_name` | Yes | |
+  | `alias` | No | Another name for the user, like lex instead of alex |
+  | `user_code` | No | Number that can be used to log in instead of the username. Unique. |
+  | `password` | Yes | Only letters, numbers, and special characters, without spaces |
+
+  The allowed lengths and the range of user codes are set in `env/server/server.env`.
+
+  ## Response
+  `problems`: Everything that is wrong, with the field it's about. Empty if the account was made.
+  - `INVALID_INPUT`: A field is missing, or isn't allowed
+  - `UNAVAILABLE`: The username or user code is already taken

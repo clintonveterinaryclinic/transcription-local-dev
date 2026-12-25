@@ -1,0 +1,5 @@
+name: local
+variables:
+  - secret: true
+    name: session-token
+    description: Session token returned by Login

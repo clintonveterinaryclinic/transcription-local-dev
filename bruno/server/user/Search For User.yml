@@ -18,3 +18,18 @@ grpc:
           "query": "alex"
         }
   auth: inherit
+
+docs: |-
+  Searches for active users. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Admins find users in every state, the same as **Search For User** in the `useradmin` folder.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `query` | No | Words to search for. Leave it blank to get everyone. |
+
+  Finds users that have every word somewhere in their username, first name, last name, alias, or user code. The order of the words and the case don't matter.
+
+  ## Response
+  `users`: Sorted by state, then first name, then UUID. Empty if nobody matches. The most it returns is `USER_SEARCH_MAX_RESULTS`.

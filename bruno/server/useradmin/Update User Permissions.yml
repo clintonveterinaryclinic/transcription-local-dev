@@ -19,3 +19,32 @@ grpc:
           "privileges": "STAFF"
         }
   auth: inherit
+
+docs: |-
+  Changes the privileges of a user. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  **Making someone an admin can't be undone here.** The privileges of an admin can only be lowered in the database.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `user_uuid` | Yes | The user to change. Replace the zeros with a `uuid` from **Search For User**. |
+  | `privileges` | Yes | See below |
+
+  From lowest to highest. Each one can also do everything that the ones above it can.
+
+  | Privileges | Meaning |
+  | --- | --- |
+  | `NONE` | Can only manage their own account |
+  | `GUEST` | The same as `NONE` for now |
+  | `STAFF` | Can search for active users |
+  | `DOCTOR` | The same as `STAFF` for now |
+  | `ADMIN` | Can manage other users |
+
+  ## Response
+  One of these:
+  - `user`: The user after the change
+  - `problems`: Why nothing was changed
+    - `INVALID_INPUT`: The privileges or UUID aren't valid
+    - `NOT_FOUND`: There is no user with this UUID
+    - `UNAVAILABLE`: The user is an admin

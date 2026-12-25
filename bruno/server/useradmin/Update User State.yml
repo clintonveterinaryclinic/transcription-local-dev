@@ -19,3 +19,31 @@ grpc:
           "state": "ACTIVE"
         }
   auth: inherit
+
+docs: |-
+  Approves, disables, or deletes a user, and logs them out everywhere. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Nothing happens if they are already in that state.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `user_uuid` | Yes | The user to change. Replace the zeros with a `uuid` from **Search For User**. |
+  | `state` | Yes | See below |
+
+  | State | Meaning |
+  | --- | --- |
+  | `ACTIVE` | Can log in. Use this to approve new users. |
+  | `PENDING_APPROVAL` | New user, can't log in yet |
+  | `DISABLED` | Can't log in |
+  | `DELETED` | Can't log in. They stay in the database, so this can be undone. |
+
+  Admins can only be `ACTIVE` or `DISABLED`.
+
+  ## Response
+  One of these:
+  - `user`: The user after the change
+  - `problems`: Why nothing was changed
+    - `INVALID_INPUT`: The state or UUID isn't valid
+    - `NOT_FOUND`: There is no user with this UUID
+    - `UNAVAILABLE`: The user is an admin, or someone else just changed their state

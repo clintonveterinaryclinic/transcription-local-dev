@@ -20,3 +20,23 @@ grpc:
           "alias": "lex"
         }
   auth: inherit
+
+docs: |-
+  Changes the details of a user. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Only the fields you send are changed, so leave out the ones that should stay the same.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `user_uuid` | Yes | The user to change. Replace the zeros with a `uuid` from **Search For User**. |
+  | `first_name` | No | Can't be blank |
+  | `last_name` | No | Can't be blank |
+  | `alias` | No | Send `""` to remove it |
+
+  ## Response
+  One of these:
+  - `user`: The user after the change
+  - `problems`: Why nothing was changed
+    - `INVALID_INPUT`: A field isn't allowed
+    - `NOT_FOUND`: There is no user with this UUID

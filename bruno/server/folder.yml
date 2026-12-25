@@ -14,6 +14,3 @@ request:
         type: number
         data: "8081"
       description: Host port of server
-    - name: session-token
-      value: v#AcN$yESLVHPpHwZzblWgbdSo07%3Dg
-      description: Session token returned by Login

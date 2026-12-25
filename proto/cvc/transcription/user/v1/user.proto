@@ -28,6 +28,9 @@ service UserAdmin {
   // Change the password of a user and log them out everywhere. Doesn't work on admins.
   rpc ChangeUserPassword(ChangeUserPasswordRequest) returns (ChangeUserPasswordResponse);
 
+  // Unlock a user who used the wrong password too many times.
+  rpc ResetPasswordAttempts(ResetPasswordAttemptsRequest) returns (ResetPasswordAttemptsResponse);
+
   // Approve, disable, or delete a user, and log them out everywhere. Admins can only be active or disabled.
   rpc UpdateUserState(UpdateUserStateRequest) returns (UpdateUserStateResponse);
 
@@ -83,6 +86,15 @@ message ChangeUserPasswordRequest {
 
 message ChangeUserPasswordResponse {
   // Not set if the password was changed
+  optional cvc.transcription.util.problem.ProblemList problems = 1;
+}
+
+message ResetPasswordAttemptsRequest {
+  string user_uuid = 1;
+}
+
+message ResetPasswordAttemptsResponse {
+  // Not set if the attempts were reset
   optional cvc.transcription.util.problem.ProblemList problems = 1;
 }
 

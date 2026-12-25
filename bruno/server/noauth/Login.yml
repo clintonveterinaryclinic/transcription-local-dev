@@ -17,3 +17,28 @@ grpc:
           "device": "bruno"
         }
   auth: inherit
+
+docs: |-
+  Logs in and returns a session token. Anyone can use this, without a session.
+
+  Select the `local` environment, and paste the token into its `session-token` variable. The other requests use it from there. It's a secret variable, so Bruno never writes it to a file in this repo.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `username` | One of these | Not case sensitive |
+  | `user_code` | One of these | Use it instead of `username`, not together with it |
+  | `password` | Yes | |
+  | `device` | No | Name of this device, shown in **Watch Sessions** |
+
+  ## Response
+  One of these:
+  - `session_token`: You are logged in. The token is only sent once, so save it.
+  - `problems`: Why you couldn't log in
+
+  | Problem | Meaning |
+  | --- | --- |
+  | `INVALID_INPUT` | The username, user code, or password is wrong or missing |
+  | `UNAVAILABLE` | See the message. The account isn't active, it's locked after too many wrong passwords, or it has too many sessions. |
+
+  A locked account can only be unlocked by an admin, with **Reset Password Attempts** or **Change User Password**.

@@ -18,3 +18,16 @@ grpc:
           "session_uuid": ""
         }
   auth: inherit
+
+docs: |-
+  Ends one of your sessions, for example on a device that you lost. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `session_uuid` | Yes | UUID of the session, from **Watch Sessions** or **Get This Session** |
+
+  ## Response
+  `problem`: Not set if the session was ended.
+  - `INVALID_INPUT`: It isn't a valid UUID
+  - `NOT_FOUND`: You don't have a session with this UUID

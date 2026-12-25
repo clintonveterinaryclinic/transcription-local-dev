@@ -15,3 +15,14 @@ grpc:
     - title: message 1
       message: "{}"
   auth: inherit
+
+docs: |-
+  Ends the session that this request was made with. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  The token stops working right away, so use **Login** again afterwards.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `problem`: Not set if you were logged out.

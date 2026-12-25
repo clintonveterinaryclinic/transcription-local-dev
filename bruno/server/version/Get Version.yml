@@ -12,3 +12,12 @@ grpc:
     - title: message 1
       message: "{}"
   auth: inherit
+
+docs: |-
+  Gets the version of the server. Anyone can use this, without a session.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `version`: Set when the server is built. It's `dev` in development.
