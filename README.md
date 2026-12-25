@@ -10,7 +10,7 @@ This repo is how the other transcription repos share information. If it's a reso
 | Repo | Purpose |
 | --- | --- |
 | `transcription-server` | Users, recordings and transcriptions |
-| `transcription-microphone` | Streams audio from a microphone |
+| `transcription-microphone` | Finds the microphones that are plugged in. Will stream their audio later. |
 | `transcription-flutter-frontend` | Flutter frontend |
 
 ## Forwarded Ports
@@ -38,6 +38,6 @@ Files live in `proto/cvc/transcription/<service>/<version>`. After changing a `.
 2. In each repo that needs the change, run `git submodule update --remote --merge`, then commit the new `local-dev` pin.
 
 ## Bruno
-Open the `bruno` folder as a collection in [Bruno](https://www.usebruno.com/downloads). Any gRPC call you define should also be added there. Hosts and ports are variables on the `server` folder.
+Open the `bruno` folder as a collection in [Bruno](https://www.usebruno.com/downloads). Any gRPC call you define should also be added there. Hosts and ports are variables on the `server` and `microphone` folders.
 
 Select the `local` environment. After logging in, paste the session token into its `session-token` variable. It's a secret variable, so its value is only saved on your computer and never in this repo. Don't add it to a folder, that would save it here and override the secret one.

@@ -1,0 +1,16 @@
+info:
+  name: microphone
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+  variables:
+    - name: microphone-grpc-host
+      value: localhost
+      description: Hostname of the microphone server
+    - name: microphone-grpc-port
+      value:
+        type: number
+        data: "8082"
+      description: Host port of the microphone server

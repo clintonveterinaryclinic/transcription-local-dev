@@ -25,7 +25,7 @@ docs: |-
   ## Request
   | Field | Required | Description |
   | --- | --- | --- |
-  | `query` | No | Words to search for. Leave it blank to get everyone. |
+  | `query` | No | Words to search for. Leave it blank to get everyone. At most `USER_SEARCH_MAX_LEN` characters, otherwise you get `InvalidArgument`. |
 
   Finds users that have every word somewhere in their username, first name, last name, alias, or user code. The order of the words and the case don't matter.
 

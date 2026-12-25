@@ -1,0 +1,28 @@
+info:
+  name: Watch Available Microphones
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{microphone-grpc-host}}:{{microphone-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneService/WatchAvailableMicrophones
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Streams every microphone that is plugged into the microphone server. Doesn't need a session, because the transcription server is the one that uses this.
+
+  Sends all of them right away, then all of them again every time one is plugged in or unplugged.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `microphones`: Sorted by `port`. Empty if there are none. Each one has:
+  - `uuid`: Made from the port, so the same port always has the same one
+  - `port`: For example `pci-0000:00:14.0-usb-0:2:1.0`
+  - `name`: For example `Blue Yeti`
