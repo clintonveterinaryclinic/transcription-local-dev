@@ -17,7 +17,7 @@ grpc:
   auth: inherit
 
 docs: |-
-  Streams every room. Everyone who is logged in can use this. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+  Streams every room. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
 
   Sends all of them right away, then all of them again every time one changes.
 
@@ -29,4 +29,5 @@ docs: |-
 
   ## When it ends
   - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `PermissionDenied`: Your privileges were lowered below `STAFF`
   - `ResourceExhausted`: Too many streams are open on the server

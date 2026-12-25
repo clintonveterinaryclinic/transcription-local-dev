@@ -9,7 +9,8 @@ import "cvc/transcription/util/problem.proto";
 service RoomService {
   // Watch every room. Sends all of them right away, then all of them again every
   // time one changes. Sorted by name.
-  // Ends with UNAUTHENTICATED when this session does.
+  // Needs STAFF privileges or higher, and ends with PERMISSION_DENIED when they are
+  // lowered. Ends with UNAUTHENTICATED when this session does.
   rpc WatchRooms(WatchRoomsRequest) returns (stream WatchRoomsResponse);
 
   // Add a room. Needs ADMIN privileges.
