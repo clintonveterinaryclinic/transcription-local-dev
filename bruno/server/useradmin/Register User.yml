@@ -1,13 +1,16 @@
 info:
-  name: Register
+  name: Register User
   type: grpc
-  seq: 1
+  seq: 7
 
 grpc:
   url: "{{server-grpc-host}}:{{server-grpc-port}}"
-  method: /cvc.transcription.noauth.v1.NoAuth/Register
+  method: /cvc.transcription.user.v1.UserAdmin/RegisterUser
   methodType: unary
-  protoFilePath: ../proto/cvc/transcription/noauth/v1/noauth.proto
+  protoFilePath: ../proto/cvc/transcription/user/v1/user.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
   message:
     - title: message 1
       message: |-
@@ -17,14 +20,15 @@ grpc:
           "last_name": "Smith",
           "alias": "lex",
           "user_code": 42,
-          "password": "password"
+          "password": "password",
+          "privileges": "STAFF"
         }
   auth: inherit
 
 docs: |-
-  Makes a new account. Anyone can use this, without a session.
+  Adds a new user. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
 
-  The new user is `PENDING_APPROVAL`, and can't log in until an admin sets them to `ACTIVE` with **Update User State**.
+  The new user is `ACTIVE`, so they can log in right away.
 
   ## Request
   | Field | Required | Description |
@@ -35,10 +39,13 @@ docs: |-
   | `alias` | No | Another name for the user, like lex instead of alex |
   | `user_code` | No | Number that can be used to log in instead of the username. Unique. |
   | `password` | Yes | Only letters, numbers, and special characters, without spaces |
+  | `privileges` | Yes | `NONE`, `GUEST`, `STAFF`, `DOCTOR`, or `ADMIN`. An admin can't be lowered later. |
 
   The allowed lengths and the range of user codes are set in `env/server/server.env`.
 
   ## Response
-  `problems`: Everything that is wrong, with the field it's about. Empty if the account was made.
-  - `INVALID_INPUT`: A field is missing, or isn't allowed
-  - `UNAVAILABLE`: The username or user code is already taken
+  One of these:
+  - `user`: The new user
+  - `problems`: Everything that is wrong, with the field it's about. The user wasn't added.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `UNAVAILABLE`: The username or user code is already taken

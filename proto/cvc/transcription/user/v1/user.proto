@@ -22,6 +22,9 @@ service UserAdmin {
   // Search for users in every state.
   rpc SearchForUser(SearchForUserRequest) returns (SearchForUserResponse);
 
+  // Add a new user. They are ACTIVE, so they can log in right away.
+  rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
+
   // Update the details of a user. Only changes the fields that are sent.
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
 
@@ -59,6 +62,27 @@ message UpdateMyDetailsRequest {
 }
 
 message UpdateMyDetailsResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    User                                       user     = 2;
+  }
+}
+
+message RegisterUserRequest {
+  // Used for logging in. Unique, not case sensitive.
+  string              username   = 1;
+  string              first_name = 2;
+  string              last_name  = 3;
+  optional string     alias      = 4;
+
+  // Must be unique and positive
+  optional int32      user_code  = 5;
+  string              password   = 6;
+  // Required. Optional so leaving it out isn't the same as NONE.
+  optional Privileges privileges = 7;
+}
+
+message RegisterUserResponse {
   oneof result {
     cvc.transcription.util.problem.ProblemList problems = 1;
     User                                       user     = 2;

@@ -6,29 +6,8 @@ import "cvc/transcription/util/problem.proto";
 
 // Requests that can be made without a session token
 service NoAuth {
-  // Register an account
-  rpc Register(RegisterRequest) returns (RegisterResponse);
-
   // Login with your username and password
   rpc Login(LoginRequest) returns (LoginResponse);
-}
-
-message RegisterRequest {
-  // Used for logging in. Unique, not case sensitive.
-  string          username   = 1;
-  string          first_name = 2;
-  string          last_name  = 3;
-  optional string alias      = 4;
-
-  // Must be unique and positive
-  optional int32 user_code = 5;
-
-  // Must be less than 32 ASCII characters
-  string password = 6;
-}
-
-message RegisterResponse {
-  repeated cvc.transcription.util.problem.Problem problems = 1;
 }
 
 message LoginRequest {
