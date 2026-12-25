@@ -26,4 +26,4 @@ docs: |-
   - `uuid`: Made from the port, so the same port always has the same one
   - `port`: For example `pci-0000:00:14.0-usb-0:2:1.0`
   - `name`: For example `Blue Yeti`
-  - `settings`: `gain_db`, `high_pass_hz`, and `low_pass_hz`. Not sent yet.
+  - `settings`: `gain_db`, `high_pass_hz`, and `low_pass_hz`.

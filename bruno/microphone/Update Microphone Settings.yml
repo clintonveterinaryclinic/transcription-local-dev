@@ -19,8 +19,6 @@ grpc:
   auth: inherit
 
 docs: |-
-  **Not written yet, so it returns `Unimplemented`.**
-
   Changes the settings of a microphone. Doesn't need a session, because the transcription server is the one that uses this. Admins use **Update Microphone Settings** in the `microphoneadmin` folder of the server.
 
   Only the fields you send are changed, so leave out the ones that should stay the same.
@@ -29,9 +27,9 @@ docs: |-
   | Field | Required | Description |
   | --- | --- | --- |
   | `microphone_uuid` | Yes | The microphone to change. Replace the zeros with a `uuid` from **Watch Available Microphones**. |
-  | `gain_db` | No | How much louder to make it, in decibels. Negative makes it quieter. |
-  | `high_pass_hz` | No | Removes everything lower than this. Send `0` to turn it off. |
-  | `low_pass_hz` | No | Removes everything higher than this. Send `0` to turn it off. |
+  | `gain_db` | No | How much louder to make it, from `-20` to `40` decibels. Negative makes it quieter. |
+  | `high_pass_hz` | No | Removes everything lower than this, from `20` to `500`. Send `0` to turn it off. |
+  | `low_pass_hz` | No | Removes everything higher than this, from `3000` to `7500`. Send `0` to turn it off. |
 
   ## Response
   One of these:
@@ -39,3 +37,5 @@ docs: |-
   - `problems`: Everything that is wrong, with the field it's about. Nothing was changed.
     - `INVALID_INPUT`: A field is missing, or isn't allowed
     - `NOT_FOUND`: The microphone isn't plugged in
+    - `UNAVAILABLE`: There is a mistake in the settings file on the microphone server
+    - `SERVER_ERROR`: The settings can't be saved
