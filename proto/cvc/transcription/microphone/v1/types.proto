@@ -16,6 +16,23 @@ message Microphone {
   // Human readable, from the sound card. For example Blue Yeti.
   // Not unique, two of the same microphone have the same name.
   string name = 3;
+
+  // Not set if the microphone server doesn't support settings
+  MicrophoneSettings settings = 4;
+}
+
+// What is done to the audio of a microphone before it's used. Saved by the
+// microphone server, for the port and not for the microphone itself. Without any
+// changes, everything is 0 and the audio stays the way it is.
+message MicrophoneSettings {
+  // How much louder to make it, in decibels. Negative makes it quieter.
+  double gain_db      = 1;
+
+  // Removes everything lower than this, like rumble. In hertz, 0 if it's off.
+  int32  high_pass_hz = 2;
+
+  // Removes everything higher than this, like hiss. In hertz, 0 if it's off.
+  int32  low_pass_hz  = 3;
 }
 
 // A computer with microphones, that streams them to the transcription server

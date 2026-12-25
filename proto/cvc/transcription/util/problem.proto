@@ -33,6 +33,9 @@ enum Field {
   NAME                   = 12;
   MICROPHONE_SERVER_UUID = 13;
   MICROPHONE_UUID        = 14;
+  GAIN_DB                = 15;
+  HIGH_PASS_HZ           = 16;
+  LOW_PASS_HZ            = 17;
 }
 
 enum ProblemType {

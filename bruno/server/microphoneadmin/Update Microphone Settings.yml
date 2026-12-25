@@ -1,0 +1,47 @@
+info:
+  name: Update Microphone Settings
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneAdmin/UpdateMicrophoneSettings
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "microphone_server_uuid": "00000000-0000-0000-0000-000000000000",
+          "microphone_uuid": "00000000-0000-0000-0000-000000000000",
+          "gain_db": 6,
+          "high_pass_hz": 80
+        }
+  auth: inherit
+
+docs: |-
+  **Not written yet, so it returns `Unimplemented`.**
+
+  Changes the settings of a microphone. The transcription server passes it on to the microphone server, which saves them. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Only the fields you send are changed, so leave out the ones that should stay the same.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `microphone_server_uuid` | Yes | The microphone server it's plugged into |
+  | `microphone_uuid` | Yes | The microphone to change |
+  | `gain_db` | No | How much louder to make it, in decibels. Negative makes it quieter. |
+  | `high_pass_hz` | No | Removes everything lower than this. Send `0` to turn it off. |
+  | `low_pass_hz` | No | Removes everything higher than this. Send `0` to turn it off. |
+
+  ## Response
+  One of these:
+  - `microphone`: The microphone, with its settings after the change
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was changed.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `NOT_FOUND`: The microphone server doesn't exist, or the microphone isn't plugged in
+    - `UNAVAILABLE`: The microphone server is offline

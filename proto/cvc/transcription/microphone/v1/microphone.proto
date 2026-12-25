@@ -3,17 +3,37 @@ syntax = "proto3";
 package cvc.transcription.microphone.v1;
 
 import "cvc/transcription/microphone/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
 
-// Runs on every microphone server. The transcription server is the client.
-service MicrophoneService {
-  // Watch the microphones that are plugged in. Sends all of them right away, then
-  // all of them again every time one is plugged in or unplugged.
-  rpc WatchAvailableMicrophones(WatchAvailableMicrophonesRequest) returns (stream WatchAvailableMicrophonesResponse);
+// For managing the microphones of every microphone server. Runs on the
+// transcription server, which passes it on to the right microphone server.
+// Everything in here needs ADMIN privileges.
+service MicrophoneAdmin {
+  // Change the settings of a microphone that is plugged in. Only changes the fields
+  // that are sent. Audio that is being streamed changes right away. The microphone
+  // server saves them, so it has to be online.
+  rpc UpdateMicrophoneSettings(UpdateMicrophoneSettingsRequest) returns (UpdateMicrophoneSettingsResponse);
 }
 
-message WatchAvailableMicrophonesRequest {}
+message UpdateMicrophoneSettingsRequest {
+  // Needs both, because the UUID of a microphone is only unique within its server
+  string          microphone_server_uuid = 1;
+  string          microphone_uuid        = 2;
 
-message WatchAvailableMicrophonesResponse {
-  // Every available microphone, not only what changed. Empty if there are none.
-  repeated Microphone microphones = 1;
+  // See MicrophoneSettings
+  optional double gain_db                = 3;
+
+  // Send 0 to turn it off
+  optional int32  high_pass_hz           = 4;
+
+  // Send 0 to turn it off
+  optional int32  low_pass_hz            = 5;
+}
+
+message UpdateMicrophoneSettingsResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems   = 1;
+    // With the settings after the change
+    Microphone                                 microphone = 2;
+  }
 }

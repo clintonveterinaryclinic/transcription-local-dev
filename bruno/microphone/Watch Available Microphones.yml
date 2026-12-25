@@ -5,9 +5,9 @@ info:
 
 grpc:
   url: "{{microphone-grpc-host}}:{{microphone-grpc-port}}"
-  method: /cvc.transcription.microphone.v1.MicrophoneService/WatchAvailableMicrophones
+  method: /cvc.transcription.backend.microphone.v1.MicrophoneBackend/WatchAvailableMicrophones
   methodType: server-streaming
-  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  protoFilePath: ../proto/cvc/transcription/backend/microphone/v1/microphone.proto
   message:
     - title: message 1
       message: "{}"
@@ -16,7 +16,7 @@ grpc:
 docs: |-
   Streams every microphone that is plugged into the microphone server. Doesn't need a session, because the transcription server is the one that uses this.
 
-  Sends all of them right away, then all of them again every time one is plugged in or unplugged.
+  Sends all of them right away, then all of them again every time one is plugged in or unplugged, or its settings change.
 
   ## Request
   No fields.
@@ -26,3 +26,4 @@ docs: |-
   - `uuid`: Made from the port, so the same port always has the same one
   - `port`: For example `pci-0000:00:14.0-usb-0:2:1.0`
   - `name`: For example `Blue Yeti`
+  - `settings`: `gain_db`, `high_pass_hz`, and `low_pass_hz`. Not sent yet.

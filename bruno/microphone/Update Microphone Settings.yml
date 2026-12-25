@@ -1,0 +1,41 @@
+info:
+  name: Update Microphone Settings
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{microphone-grpc-host}}:{{microphone-grpc-port}}"
+  method: /cvc.transcription.backend.microphone.v1.MicrophoneBackend/UpdateMicrophoneSettings
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/backend/microphone/v1/microphone.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "microphone_uuid": "00000000-0000-0000-0000-000000000000",
+          "gain_db": 6,
+          "high_pass_hz": 80
+        }
+  auth: inherit
+
+docs: |-
+  **Not written yet, so it returns `Unimplemented`.**
+
+  Changes the settings of a microphone. Doesn't need a session, because the transcription server is the one that uses this. Admins use **Update Microphone Settings** in the `microphoneadmin` folder of the server.
+
+  Only the fields you send are changed, so leave out the ones that should stay the same.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `microphone_uuid` | Yes | The microphone to change. Replace the zeros with a `uuid` from **Watch Available Microphones**. |
+  | `gain_db` | No | How much louder to make it, in decibels. Negative makes it quieter. |
+  | `high_pass_hz` | No | Removes everything lower than this. Send `0` to turn it off. |
+  | `low_pass_hz` | No | Removes everything higher than this. Send `0` to turn it off. |
+
+  ## Response
+  One of these:
+  - `microphone`: The microphone, with its settings after the change
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was changed.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `NOT_FOUND`: The microphone isn't plugged in
