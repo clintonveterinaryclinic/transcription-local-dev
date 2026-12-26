@@ -40,12 +40,11 @@ The gRPC and HTTP ports come from each repo's dev container. MongoDB comes from 
 ## Starting the databases
 From the `local-dev` directory:
 ```
-docker network create cvc
-docker compose up -d --wait
+make up
 ```
-The network only has to be created once. The dev containers also create it.
+This creates the `cvc` network if it doesn't exist yet, and runs `docker compose up -d --wait`. `make help` shows what else there is.
 
-This also makes the replica set, and the MongoDB account that the server uses, if they don't exist yet. Run `docker compose up -d --wait` again after pulling changes to `docker-compose.yaml` or `env/server/db.env`. Your data is kept.
+This also makes the replica set, and the MongoDB account that the server uses, if they don't exist yet. Run `make up` again after pulling changes to `docker-compose.yaml` or `env/server/db.env`. Your data is kept.
 
 | Account | Used by |
 | --- | --- |
@@ -54,7 +53,7 @@ This also makes the replica set, and the MongoDB account that the server uses, i
 
 To look around in the database:
 ```
-docker compose exec mongodb bash -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin transcription'
+make mongosh
 ```
 
 ## Env files
