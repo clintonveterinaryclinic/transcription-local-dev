@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package cvc.transcription.webhook.v1;
+
+import "cvc/transcription/util/problem.proto";
+import "cvc/transcription/webhook/v1/types.proto";
+
+// For managing webhooks. Calling one is a normal HTTP request, and isn't in here.
+// Everything here needs ADMIN privileges.
+service WebhookAdmin {
+  // Watch every webhook. Sends all of them right away, then all of them again every
+  // time one changes or is called. Ends with PERMISSION_DENIED when this user isn't an
+  // admin anymore, and with UNAUTHENTICATED when this session ends.
+  rpc WatchWebhooks(WatchWebhooksRequest) returns (stream WatchWebhooksResponse);
+
+  // Add a webhook. It works right away.
+  rpc AddWebhook(AddWebhookRequest) returns (AddWebhookResponse);
+
+  // Change a webhook, or disable it. Only changes the fields that are sent. Its URL
+  // stays the same.
+  rpc EditWebhook(EditWebhookRequest) returns (EditWebhookResponse);
+
+  // Delete a webhook. Can't be undone, a new one has another URL.
+  rpc DeleteWebhook(DeleteWebhookRequest) returns (DeleteWebhookResponse);
+}
+
+message WatchWebhooksRequest {}
+
+message WatchWebhooksResponse {
+  // Every webhook, not only what changed. Always in the same order, but that has no
+  // meaning. Empty if there are none.
+  repeated Webhook webhooks = 1;
+}
+
+message AddWebhookRequest {
+  string      room_uuid = 1;
+  WebhookVerb verb      = 2;
+}
+
+message AddWebhookResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Webhook                                    webhook  = 2;
+  }
+}
+
+message EditWebhookRequest {
+  string                webhook_uuid = 1;
+  optional string       room_uuid    = 2;
+  optional WebhookVerb  verb         = 3;
+  optional WebhookState state        = 4;
+}
+
+message EditWebhookResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Webhook                                    webhook  = 2;
+  }
+}
+
+message DeleteWebhookRequest {
+  string webhook_uuid = 1;
+}
+
+message DeleteWebhookResponse {
+  // Not set if the webhook was deleted
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}

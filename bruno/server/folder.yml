@@ -14,3 +14,11 @@ request:
         type: number
         data: "8081"
       description: Host port of server
+    - name: server-http-host
+      value: localhost
+      description: Hostname of the HTTP server, for webhooks
+    - name: server-http-port
+      value:
+        type: number
+        data: "8084"
+      description: Host port of the HTTP server

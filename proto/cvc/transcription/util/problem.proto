@@ -45,6 +45,8 @@ enum Field {
   DESCRIPTION            = 24;
   QUESTIONS              = 25;
   ANALYSIS_UUID          = 26;
+  WEBHOOK_UUID           = 27;
+  VERB                   = 28;
 }
 
 enum ProblemType {

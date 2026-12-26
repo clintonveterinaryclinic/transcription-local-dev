@@ -1,0 +1,37 @@
+info:
+  name: Watch Webhooks
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.webhook.v1.WebhookAdmin/WatchWebhooks
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/webhook/v1/webhook.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Streams every webhook. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Sends all of them right away, then all of them again every time one changes or is called.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `webhooks`: Every webhook. Each one has:
+  - `uuid`, and the `url` to call. Everyone who knows it can use the webhook, so keep it secret.
+  - `state`: `ACTIVE` or `DISABLED`
+  - `action`: The `room_uuid` and the `verb`
+  - `last_call`: The `time`, `action`, and `room_name` of the last call, and the `problem` if it didn't work. Not set if it was never called.
+
+  ## When it ends
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `PermissionDenied`: You aren't an admin anymore
+  - `ResourceExhausted`: Too many streams are open on the server

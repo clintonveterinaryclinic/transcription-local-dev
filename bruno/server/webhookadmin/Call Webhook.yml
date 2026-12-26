@@ -1,0 +1,25 @@
+info:
+  name: Call Webhook
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "http://{{server-http-host}}:{{server-http-port}}/webhook/00000000-0000-0000-0000-000000000000"
+  auth: none
+
+docs: |-
+  Does the action of a webhook. This is what other programs use, so it's normal HTTP and doesn't need a session. Replace the zeros with a `uuid` from **Watch Webhooks**.
+
+  ## Request
+  The body isn't used. Only `POST` works.
+
+  ## Response
+  Plain text, `OK` or what is wrong.
+  | Status | Meaning |
+  | --- | --- |
+  | 200 | The room is now how the webhook wants it, also if it already was |
+  | 404 | The webhook or its room doesn't exist |
+  | 405 | It wasn't a `POST` |
+  | 409 | It can't be done right now. For example, the webhook is disabled, or the microphone is offline. |
+  | 503 | The database has a problem. Try again later. |

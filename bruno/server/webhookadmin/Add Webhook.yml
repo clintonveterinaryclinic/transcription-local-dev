@@ -1,0 +1,37 @@
+info:
+  name: Add Webhook
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.webhook.v1.WebhookAdmin/AddWebhook
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/webhook/v1/webhook.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "room_uuid": "00000000-0000-0000-0000-000000000000",
+          "verb": "START"
+        }
+  auth: inherit
+
+docs: |-
+  Adds a webhook. It works right away. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `room_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Rooms** |
+  | `verb` | Yes | `START`, `PAUSE`, or `STOP`. `START` also goes on after a pause. |
+
+  ## Response
+  One of these:
+  - `webhook`: The new webhook, with the `url` to call. See **Call Webhook**.
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was added.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `NOT_FOUND`: The room doesn't exist

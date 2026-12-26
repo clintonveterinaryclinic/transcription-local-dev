@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package cvc.transcription.webhook.v1;
+
+enum WebhookState {
+  // Never sent
+  UNKNOWN_WEBHOOK_STATE = 0;
+  ACTIVE                = 1;
+  // Calling it does nothing
+  DISABLED              = 2;
+}
+
+// What to do in a room
+enum WebhookVerb {
+  // Never sent
+  UNKNOWN_WEBHOOK_VERB = 0;
+  // Also goes on after a pause
+  START                = 1;
+  PAUSE                = 2;
+  // What was already said is still transcribed
+  STOP                 = 3;
+}
+
+message WebhookAction {
+  // It may be deleted by now
+  string      room_uuid = 1;
+  WebhookVerb verb      = 2;
+}
+
+// The last time that someone called a webhook
+message WebhookCall {
+  // Unix timestamp in seconds
+  int64           time      = 1;
+
+  // What it did then. The webhook can have another action by now.
+  WebhookAction   action    = 2;
+
+  // Human readable. What the room was called then. Empty if it was already deleted.
+  string          room_name = 3;
+
+  // Why it didn't work, can be shown to the user. Not set if it did.
+  optional string problem   = 4;
+}
+
+// An address that other programs can call over HTTP, to do something in a room
+message Webhook {
+  // Everyone who knows it can call the webhook, so keep it secret
+  string               uuid      = 1;
+
+  // Where to call it with a POST request. Has the UUID in it, so keep it secret too.
+  string               url       = 2;
+
+  WebhookState         state     = 3;
+  WebhookAction        action    = 4;
+
+  // Not set if it was never called. Calls while it's disabled don't count.
+  optional WebhookCall last_call = 5;
+}

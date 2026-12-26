@@ -1,0 +1,33 @@
+info:
+  name: Delete Webhook
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.webhook.v1.WebhookAdmin/DeleteWebhook
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/webhook/v1/webhook.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "webhook_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Deletes a webhook. Can't be undone, and a new one has another URL. To only stop it for a while, disable it with **Edit Webhook**. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `webhook_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Webhooks** |
+
+  ## Response
+  `problem`: Not set if it was deleted
+  - `INVALID_INPUT`: `webhook_uuid` isn't a UUID
+  - `NOT_FOUND`: The webhook doesn't exist

@@ -24,7 +24,7 @@ message Transcription {
 
   RecordingState  state      = 4;
 
-  // Full name of the user who started it, as it was then
+  // Full name of the user who started it, as it was then. "a webhook" if it was one.
   string          started_by = 5;
 
   // Unix timestamps in seconds
@@ -44,7 +44,8 @@ message Transcription {
   // shown to the user. What is said until it's solved is lost. Not set if it works.
   optional string problem    = 10;
 
-  // Username of the user who started it. Unique, and never changes.
+  // Username of the user who started it. Unique, and never changes. Empty if it was a
+  // webhook.
   string          started_by_username = 11;
 }
 
