@@ -9,7 +9,7 @@ service AnalysisBackend {
   // any order. Only answers questions that apply, so a question that follows another option
   // than the one that was picked never gets one. Transcribing goes first, so it can wait.
   // Ends with OK when every question that applies has an answer, and otherwise with:
-  // - INVALID_ARGUMENT if the questions aren't valid
+  // - INVALID_ARGUMENT if the questions or known answers aren't valid
   // - OUT_OF_RANGE if it's too long for the models. Trying again doesn't help.
   // - RESOURCE_EXHAUSTED if too many are waiting
   // - UNAVAILABLE if it's stopping, or can't answer right now
@@ -44,6 +44,11 @@ message AnalyzeRequest {
   // In the order they were said
   repeated Line     lines     = 1;
   repeated Question questions = 2;
+
+  // Answers that are there already, at most one for each question. These questions aren't
+  // asked again, and their answers aren't sent back. They decide which other questions
+  // apply. The confidence isn't used.
+  repeated Answer   known     = 3;
 }
 
 message Answer {

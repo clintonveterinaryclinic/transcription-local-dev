@@ -40,13 +40,14 @@ docs: |-
   ## Request
   - `lines`: What was said, in order, with the time in milliseconds
   - `questions`: Each one has a `text`. One of the `options` is picked, and without them it's an open question. With a `parent`, it's only asked after that answer. Leave out the `option` of the `parent` for when it wasn't mentioned.
+  - `known`: Answers that are there already, like the ones in the response. They aren't asked again or sent back, and decide which other questions apply. Can be left out.
 
   ## Response
   `answers`: New ones, in any order. Each one has the index of the `question`, and the index of an `option`, or a `text`. With neither, it wasn't mentioned. Questions that don't apply never get an answer.
 
   ## Ends with
   - `OK`: Every question that applies has an answer
-  - `InvalidArgument`: The questions aren't valid
+  - `InvalidArgument`: The questions or known answers aren't valid
   - `OutOfRange`: It's too long for the models
   - `ResourceExhausted`: Too many are waiting
   - `Unavailable`: It's stopping, there is no model, or it can't answer right now

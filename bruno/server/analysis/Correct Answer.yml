@@ -1,0 +1,44 @@
+info:
+  name: Correct Answer
+  type: grpc
+  seq: 6
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.analysis.v1.AnalysisService/CorrectAnswer
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/analysis/v1/analysis.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "analysis_uuid": "00000000-0000-0000-0000-000000000000",
+          "question": 0,
+          "option": 0
+        }
+  auth: inherit
+
+docs: |-
+  Corrects the answer to a question of an analysis. It can be one of someone else, and the AI can still be answering. The AI never changes a corrected answer. Needs `DOCTOR` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  If it's another answer than before, the answers to all questions that follow it are thrown out, also the ones that were corrected. The AI then answers the questions that follow the new one, so watch it with **Watch Analysis**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `analysis_uuid` | Yes | Replace the zeros with a `uuid` from **Get Analyses** |
+  | `question` | Yes | The `index` of a question from **Watch Analysis** |
+  | `option` | One of these | Index in the `options` of the question, the first one is 0. Only for questions with options. |
+  | `text` | One of these | Only for open questions |
+  | `not_mentioned` | One of these | Always `true`. For every question. |
+
+  ## Response
+  One of these:
+  - `analysis`: After the change. It's `RUNNING` if there are new questions to answer.
+  - `problems`: Why it wasn't changed
+    - `INVALID_INPUT`: The UUID or the answer isn't valid
+    - `NOT_FOUND`: There is no analysis with this UUID
+    - `UNAVAILABLE`: The question doesn't apply

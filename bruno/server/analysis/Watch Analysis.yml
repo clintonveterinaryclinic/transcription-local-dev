@@ -31,8 +31,8 @@ docs: |-
   `analysis`: As it is now
   - `state`: `RUNNING`, `DONE`, or `FAILED`. Use **Retry Analysis** if it `FAILED`.
   - `problem`: Why it doesn't go on. While it's `RUNNING`, it's tried again by itself.
-  - `questions`: Only the ones that apply. Ones that follow an answer are added when that answer is known, and `depth` is how many questions they follow.
-  - `answer`: Not there while the AI is still answering. It has the `option` that was picked, or a `text` for an open question. With neither, it wasn't mentioned. `confidence` is from 0 to 1.
+  - `questions`: Only the ones that apply. Ones that follow an answer are added when that answer is known, and `depth` is how many questions they follow. The `index` is for **Correct Answer**.
+  - `answer`: Not there while the AI is still answering. It has the `option` that was picked, or a `text` for an open question. With neither, it wasn't mentioned. `confidence` is from 0 to 1. If someone corrected it, `corrected_by` has their username.
 
   ## When it ends
   - `InvalidArgument`: The UUID isn't valid

@@ -49,6 +49,9 @@ message AnsweredQuestion {
 
   // Not set while the AI is still answering
   optional Answer answer     = 4;
+
+  // Which question of the tree it is, to correct its answer. Stays the same in an analysis.
+  int32           index      = 5;
 }
 
 message Answer {
@@ -61,6 +64,10 @@ message Answer {
     string text   = 2;
   }
 
-  // How sure the AI is, from 0 to 1. Only for questions with options.
-  optional float confidence = 3;
+  // How sure the AI is, from 0 to 1. Only for questions with options. Not set if it was
+  // corrected.
+  optional float  confidence   = 3;
+
+  // Username of who corrected it. Not set if it's from the AI.
+  optional string corrected_by = 4;
 }

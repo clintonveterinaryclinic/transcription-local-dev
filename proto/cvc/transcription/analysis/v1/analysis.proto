@@ -7,7 +7,7 @@ import "cvc/transcription/util/problem.proto";
 
 // Answers the questions of a question tree from a transcription. Everyone who can see
 // transcriptions can see all of them.
-// Everything in here needs STAFF privileges or higher.
+// Everything in here needs STAFF privileges or higher, and changing answers needs DOCTOR.
 service AnalysisService {
   // Start answering the questions of a tree. The transcription has to be stopped. Goes on
   // when the client leaves. Later changes to the tree don't change it.
@@ -15,6 +15,16 @@ service AnalysisService {
 
   // Start again after it FAILED.
   rpc RetryAnalysis(RetryAnalysisRequest) returns (RetryAnalysisResponse);
+
+  // Correct the answer to a question that applies, also while the AI is still answering. The
+  // AI never changes it after that. If it's another answer than before, then the answers to
+  // all questions that follow it are thrown out, also the ones that were corrected. The AI
+  // then answers the questions that follow the new one. Needs DOCTOR privileges or higher.
+  rpc CorrectAnswer(CorrectAnswerRequest) returns (CorrectAnswerResponse);
+
+  // Answer everything again after it's DONE, except for what was corrected. Needs DOCTOR
+  // privileges or higher.
+  rpc AnalyzeAgain(AnalyzeAgainRequest) returns (AnalyzeAgainResponse);
 
   // Get the analyses of a transcription, newest first and without their questions.
   rpc GetAnalyses(GetAnalysesRequest) returns (GetAnalysesResponse);
@@ -45,6 +55,43 @@ message RetryAnalysisRequest {
 }
 
 message RetryAnalysisResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Analysis                                   analysis = 2;
+  }
+}
+
+message CorrectAnswerRequest {
+  string analysis_uuid = 1;
+
+  // The index of the AnsweredQuestion
+  int32  question      = 2;
+
+  // Required
+  oneof result {
+    // Index in the options of the question. Only for questions with options.
+    int32  option        = 3;
+
+    // Only for open questions
+    string text          = 4;
+
+    // Always true. For every question.
+    bool   not_mentioned = 5;
+  }
+}
+
+message CorrectAnswerResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Analysis                                   analysis = 2;
+  }
+}
+
+message AnalyzeAgainRequest {
+  string analysis_uuid = 1;
+}
+
+message AnalyzeAgainResponse {
   oneof result {
     cvc.transcription.util.problem.ProblemList problems = 1;
     Analysis                                   analysis = 2;
