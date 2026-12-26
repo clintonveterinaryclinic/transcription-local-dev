@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package cvc.transcription.room.v1;
 
+import "cvc/transcription/transcription/v1/types.proto";
+
 message Room {
   // Unique
   string                  uuid       = 1;
@@ -12,6 +14,10 @@ message Room {
   // The microphone in this room. Not set if it doesn't have one yet.
   // A microphone can only be in one room.
   optional RoomMicrophone microphone = 3;
+
+  // The last one of this room. Its state says if it's being recorded right now. Not set
+  // if there isn't one. Doesn't have the text, watch it for that.
+  optional cvc.transcription.transcription.v1.Transcription transcription = 4;
 }
 
 // Which microphone a room uses. Needs both, because the UUID of a microphone is

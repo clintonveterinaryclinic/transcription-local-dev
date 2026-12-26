@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package cvc.transcription.backend.transcription.v1;
+
+import "cvc/transcription/microphone/v1/types.proto";
+
+// Runs on transcription-ai. The transcription server is the only client.
+// Nothing is saved there, so the transcription server has to do that.
+service TranscriptionBackend {
+  // Turn speech into text while someone is talking. Send the audio as it comes in.
+  // The headers are sent right away if the stream is accepted.
+  // When the client stops sending, the rest is transcribed and then the stream
+  // ends with OK.
+  // Ends with:
+  // - INVALID_ARGUMENT if the audio isn't valid, see AudioChunk
+  // - RESOURCE_EXHAUSTED if there are too many streams
+  // - UNAVAILABLE if it's stopping, or can't transcribe right now
+  rpc TranscribeStream(stream TranscribeStreamRequest) returns (stream TranscribeStreamResponse);
+}
+
+message TranscribeStreamRequest {
+  // The first one can start at any first_sample. Lost audio counts as silence.
+  cvc.transcription.microphone.v1.AudioChunk chunk = 1;
+}
+
+// Sent every time there is something new
+message TranscribeStreamResponse {
+  // Won't change anymore. Only new ones, sorted by time.
+  repeated Segment final = 1;
+
+  // What is being said right now, after everything that is final. Replaces the last
+  // draft, and can still change completely. Not set if there isn't one.
+  optional Segment draft = 2;
+}
+
+// A piece of the text, usually a sentence or a part of one
+message Segment {
+  // When it was said, in milliseconds. 0 is first_sample 0 of the audio.
+  int64  start_ms = 1;
+  int64  end_ms   = 2;
+
+  // Never empty
+  string text     = 3;
+}

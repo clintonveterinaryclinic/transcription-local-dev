@@ -1,0 +1,29 @@
+info:
+  name: Get Transcriptions
+  type: grpc
+  seq: 5
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.transcription.v1.TranscriptionService/GetTranscriptions
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/transcription/v1/transcription.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Gets the transcriptions that were started last, newest first and without their text. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `before_uuid` | No | Only gets the ones that started before this one. To get the next page, send the last one you have. |
+
+  ## Response
+  - `transcriptions`: At most 50 of them, and `has_more` if there are older ones
+  - `problems`: Why it didn't work

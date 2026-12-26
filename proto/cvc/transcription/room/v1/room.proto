@@ -8,7 +8,7 @@ import "cvc/transcription/util/problem.proto";
 // For interacting with rooms
 service RoomService {
   // Watch every room. Sends all of them right away, then all of them again every
-  // time one changes. Sorted by name.
+  // time one changes, or is recorded, paused or stopped. Sorted by name.
   // Needs STAFF privileges or higher, and ends with PERMISSION_DENIED when they are
   // lowered. Ends with UNAUTHENTICATED when this session does.
   rpc WatchRooms(WatchRoomsRequest) returns (stream WatchRoomsResponse);
@@ -19,7 +19,8 @@ service RoomService {
   // Change a room. Only changes the fields that are sent. Needs ADMIN privileges.
   rpc EditRoom(EditRoomRequest) returns (EditRoomResponse);
 
-  // Delete a room. Can't be undone. Needs ADMIN privileges.
+  // Delete a room. Can't be undone, and isn't possible while it's being recorded.
+  // Needs ADMIN privileges.
   rpc DeleteRoom(DeleteRoomRequest) returns (DeleteRoomResponse);
 }
 

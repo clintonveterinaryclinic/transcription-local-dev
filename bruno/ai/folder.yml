@@ -1,0 +1,16 @@
+info:
+  name: ai
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+  variables:
+    - name: ai-grpc-host
+      value: localhost
+      description: Hostname of the AI server
+    - name: ai-grpc-port
+      value:
+        type: number
+        data: "8083"
+      description: Host port of the AI server

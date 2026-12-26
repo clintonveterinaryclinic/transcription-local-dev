@@ -19,13 +19,13 @@ grpc:
 docs: |-
   Streams every room. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
 
-  Sends all of them right away, then all of them again every time one changes.
+  Sends all of them right away, then all of them again every time one changes, or is recorded, paused or stopped.
 
   ## Request
   No fields.
 
   ## Response
-  `rooms`: Every room, sorted by name. Each one has a `uuid`, a `name`, and a `microphone` if one was set.
+  `rooms`: Every room, sorted by name. Each one has a `uuid`, a `name`, a `microphone` if one was set, and its last `transcription` if it was ever recorded. The `state` of that says if it's being recorded right now.
 
   ## When it ends
   - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore

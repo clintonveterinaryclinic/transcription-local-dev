@@ -1,0 +1,39 @@
+info:
+  name: Transcribe Stream
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{ai-grpc-host}}:{{ai-grpc-port}}"
+  method: /cvc.transcription.backend.transcription.v1.TranscriptionBackend/TranscribeStream
+  methodType: bidi-streaming
+  protoFilePath: ../proto/cvc/transcription/backend/transcription/v1/transcription.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "chunk": {
+            "samples": "AAAAAAAAAAAAAAAAAAAAAA==",
+            "first_sample": 0
+          }
+        }
+  auth: inherit
+
+docs: |-
+  Turns speech into text while someone is talking. Doesn't need a session, because the transcription server is the one that uses this. Nothing is saved.
+
+  Bruno can't record, so this only sends 8 samples of silence. That's enough to see if the server is running: end the stream, and it ends with `OK` without any text.
+
+  ## Request
+  `chunk`:
+  - `samples`: At most 100 ms of audio. 16000 Hz, mono, 16-bit signed little endian.
+  - `first_sample`: How many samples came before this chunk. Lost audio counts as silence.
+
+  ## Response
+  - `final`: New text that won't change anymore, with when it was said in milliseconds
+  - `draft`: What is being said right now. Replaces the last one.
+
+  ## Ends with
+  - `InvalidArgument`: The audio isn't valid
+  - `ResourceExhausted`: There are too many streams
+  - `Unavailable`: It's stopping, or can't transcribe right now

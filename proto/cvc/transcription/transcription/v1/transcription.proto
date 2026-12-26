@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package cvc.transcription.transcription.v1;
+
+import "cvc/transcription/transcription/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
+
+// For recording what is said in a room, as text. The rooms themselves, and what is
+// recorded in them right now, are in room/v1.
+// Everything in here needs STAFF privileges or higher.
+service TranscriptionService {
+  // Start recording in a room. It needs a microphone that is online, and can only be
+  // recorded once at a time. Goes on until it's paused or stopped, also if the client
+  // leaves.
+  rpc StartRecording(StartRecordingRequest) returns (StartRecordingResponse);
+
+  // Stop listening for a while. What was already said is still transcribed.
+  // Does nothing if it's already paused.
+  rpc PauseRecording(PauseRecordingRequest) returns (PauseRecordingResponse);
+
+  // Go on after a pause. Does nothing if it's already recording.
+  rpc ResumeRecording(ResumeRecordingRequest) returns (ResumeRecordingResponse);
+
+  // End it. Can't be undone. What was already said is still transcribed, so
+  // the last text can come a few seconds later.
+  rpc StopRecording(StopRecordingRequest) returns (StopRecordingResponse);
+
+  // Get the transcriptions that were started last, without their text. Newest first.
+  rpc GetTranscriptions(GetTranscriptionsRequest) returns (GetTranscriptionsResponse);
+
+  // Watch the text of a transcription. Sends all of it right away, and then what is new.
+  // Doesn't end when recording stops.
+  // Ends with:
+  // - INVALID_ARGUMENT if the UUID isn't one
+  // - NOT_FOUND if the transcription doesn't exist
+  // - PERMISSION_DENIED when the privileges are lowered
+  // - UNAUTHENTICATED when this session ends
+  rpc WatchTranscription(WatchTranscriptionRequest) returns (stream WatchTranscriptionResponse);
+}
+
+message StartRecordingRequest {
+  string room_uuid = 1;
+}
+
+message StartRecordingResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems      = 1;
+    Transcription                              transcription = 2;
+  }
+}
+
+message PauseRecordingRequest {
+  string transcription_uuid = 1;
+}
+
+message PauseRecordingResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems      = 1;
+    Transcription                              transcription = 2;
+  }
+}
+
+message ResumeRecordingRequest {
+  string transcription_uuid = 1;
+}
+
+message ResumeRecordingResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems      = 1;
+    Transcription                              transcription = 2;
+  }
+}
+
+message StopRecordingRequest {
+  string transcription_uuid = 1;
+}
+
+message StopRecordingResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems      = 1;
+    Transcription                              transcription = 2;
+  }
+}
+
+message GetTranscriptionsRequest {
+  // Only the ones that started before this one. To get the next page, send the last
+  // one you have.
+  optional string before_uuid = 1;
+}
+
+message GetTranscriptionsResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems       = 1;
+    TranscriptionList                          transcriptions = 2;
+  }
+}
+
+message TranscriptionList {
+  // At most 50
+  repeated Transcription transcriptions = 1;
+
+  // If there are older ones
+  bool                   has_more       = 2;
+}
+
+message WatchTranscriptionRequest {
+  string transcription_uuid = 1;
+}
+
+message WatchTranscriptionResponse {
+  // As it is now
+  Transcription               transcription = 1;
+
+  // Won't change anymore. The first response has all of it, and after that only what
+  // is new. Sort by time_diff_ms, they can be out of order around a pause.
+  repeated TranscriptionChunk new_chunks    = 2;
+
+  // What is being said right now. Replaces the last draft, and can still change
+  // completely. Not saved. Not set if there isn't one.
+  optional TranscriptionChunk draft         = 3;
+}

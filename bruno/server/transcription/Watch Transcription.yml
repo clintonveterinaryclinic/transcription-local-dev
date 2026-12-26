@@ -1,0 +1,39 @@
+info:
+  name: Watch Transcription
+  type: grpc
+  seq: 6
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.transcription.v1.TranscriptionService/WatchTranscription
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/transcription/v1/transcription.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "transcription_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Streams the text of a transcription. Sends all of it right away, and then what is new. Doesn't end when recording stops. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `transcription_uuid` | Yes | Replace the zeros with the `uuid` of a `transcription` from **Watch Rooms** or **Get Transcriptions** |
+
+  ## Response
+  - `transcription`: As it is now
+  - `new_chunks`: Text that wasn't sent before, with when it was said in `time_diff_ms`. Won't change anymore. Sort them by that, they can be out of order around a pause.
+  - `draft`: What is being said right now. Replaces the last one, and isn't saved.
+
+  ## When it ends
+  - `InvalidArgument`: The UUID isn't valid
+  - `NotFound`: There is no transcription with this UUID
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `PermissionDenied`: Your privileges were lowered below `STAFF`

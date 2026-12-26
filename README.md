@@ -11,16 +11,20 @@ This repo is how the other transcription repos share information. If it's a reso
 | --- | --- |
 | `transcription-server` | Users, recordings and transcriptions |
 | `transcription-microphone` | Finds the microphones that are plugged in, and streams their audio |
+| `transcription-ai` | Turns speech into text |
 | `transcription-flutter-frontend` | Flutter frontend |
 
 They work together like this:
 ```
 app  ──▶  transcription-server  ──▶  transcription-microphone (one for each computer with microphones)
                    │
+                   ├──▶  transcription-ai
                    ▼
                 MongoDB
 ```
 The app only talks to the transcription server. The transcription server stays connected to every microphone server that an admin added, and saves which microphones they have. When an admin listens to a microphone, it passes the audio on.
+
+While a room is recorded, the transcription server sends the audio of its microphone to `transcription-ai`, and saves the text that comes back. The audio is never saved.
 
 ## Forwarded Ports
 | Host Port | Protocol | Container | Service |
@@ -28,6 +32,7 @@ The app only talks to the transcription server. The transcription server stays c
 | 8050 | MongoDB | `mongodb` | Server |
 | 8081 | gRPC | `transcription-server` | Server |
 | 8082 | gRPC | `transcription-microphone` | Microphone |
+| 8083 | gRPC | `transcription-ai` | AI |
 
 The gRPC ports come from each repo's dev container. MongoDB comes from the compose stack and is only reachable from your own machine.
 
@@ -54,7 +59,7 @@ docker compose exec mongodb bash -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p
 ## Env files
 | File | Used by |
 | --- | --- |
-| `env/common.env` | Ports of the server and the microphone server |
+| `env/common.env` | Ports of the server, the microphone server and the AI server |
 | `env/server/server.env` | Settings of the server |
 | `env/server/db.env` | MongoDB and the server |
 
@@ -81,6 +86,6 @@ After changing a `.proto` file, run `apply` in a dev container terminal to regen
 2. In each repo that needs the change, run `git submodule update --remote --merge`, then commit the new `local-dev` pin.
 
 ## Bruno
-Open the `bruno` folder as a collection in [Bruno](https://www.usebruno.com/downloads). Any gRPC call you define should also be added there. Hosts and ports are variables on the `server` and `microphone` folders. Requests from `backend` are in the folder of the server that they run on.
+Open the `bruno` folder as a collection in [Bruno](https://www.usebruno.com/downloads). Any gRPC call you define should also be added there. Hosts and ports are variables on the `server`, `microphone` and `ai` folders. Requests from `backend` are in the folder of the server that they run on.
 
 Select the `local` environment. After logging in, paste the session token into its `session-token` variable. It's a secret variable, so its value is only saved on your computer and never in this repo. Don't add it to a folder, that would save it here and override the secret one.

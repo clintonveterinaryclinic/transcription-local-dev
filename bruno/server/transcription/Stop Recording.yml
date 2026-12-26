@@ -1,0 +1,34 @@
+info:
+  name: Stop Recording
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.transcription.v1.TranscriptionService/StopRecording
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/transcription/v1/transcription.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "transcription_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Ends a recording. This can't be undone. What was already said is still transcribed, so the last text can come a few seconds later. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `transcription_uuid` | Yes | Replace the zeros with the `uuid` of a `transcription` from **Watch Rooms** or **Get Transcriptions** |
+
+  ## Response
+  - `transcription`: After the change
+  - `problems`: Why it didn't work:
+    - `INVALID_INPUT`: The UUID isn't valid
+    - `NOT_FOUND`: There is no transcription with this UUID

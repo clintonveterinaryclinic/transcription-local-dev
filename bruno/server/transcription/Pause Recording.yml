@@ -1,0 +1,35 @@
+info:
+  name: Pause Recording
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.transcription.v1.TranscriptionService/PauseRecording
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/transcription/v1/transcription.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "transcription_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Stops listening until **Resume Recording**. What was already said is still transcribed. Does nothing if it's already paused. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `transcription_uuid` | Yes | Replace the zeros with the `uuid` of a `transcription` from **Watch Rooms** or **Get Transcriptions** |
+
+  ## Response
+  - `transcription`: After the change
+  - `problems`: Why it didn't work:
+    - `INVALID_INPUT`: The UUID isn't valid
+    - `NOT_FOUND`: There is no transcription with this UUID
+    - `UNAVAILABLE`: It was already stopped

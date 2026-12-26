@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package cvc.transcription.transcription.v1;
+
+enum RecordingState {
+  // Never sent
+  UNKNOWN_RECORDING_STATE = 0;
+  RECORDING               = 1;
+  PAUSED                  = 2;
+  // Can't be started again
+  STOPPED                 = 3;
+}
+
+// What was said in a room, from when recording started until it's stopped. Only the
+// text is saved, never the audio.
+message Transcription {
+  string          uuid       = 1;
+
+  // It may be deleted by now
+  string          room_uuid  = 2;
+
+  // Human readable. What the room was called when it started.
+  string          room_name  = 3;
+
+  RecordingState  state      = 4;
+
+  // Full name of the user who started it
+  string          started_by = 5;
+
+  // Unix timestamps in seconds
+  int64           started    = 6;
+  // Not set until it's stopped
+  optional int64  stopped    = 7;
+
+  // How long it has been recording, in milliseconds. Pauses don't count.
+  // While it's recording, this is how long it was at resumed.
+  int64           length_ms  = 8;
+
+  // Unix timestamp in milliseconds of when it was started or resumed. Only set while
+  // it's recording.
+  optional int64  resumed_ms = 9;
+
+  // Why nothing is transcribed right now, like a microphone that is unplugged. Can be
+  // shown to the user. What is said until it's solved is lost. Not set if it works.
+  optional string problem    = 10;
+}
+
+// A piece of a transcription, usually a sentence or a part of one
+message TranscriptionChunk {
+  // When it was said, in milliseconds since the start of the transcription. Pauses
+  // don't count.
+  int64  time_diff_ms = 1;
+
+  // Never empty
+  string text         = 2;
+}

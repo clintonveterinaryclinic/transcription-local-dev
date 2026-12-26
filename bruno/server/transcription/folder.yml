@@ -1,0 +1,7 @@
+info:
+  name: transcription
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit

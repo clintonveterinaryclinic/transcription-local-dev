@@ -31,3 +31,4 @@ docs: |-
   `problem`: Why it wasn't deleted. Not set if it was.
   - `INVALID_INPUT`: The UUID isn't valid
   - `NOT_FOUND`: There is no room with this UUID
+  - `UNAVAILABLE`: It's being recorded, or it's paused. Stop that first.

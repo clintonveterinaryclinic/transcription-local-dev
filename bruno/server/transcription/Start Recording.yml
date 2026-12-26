@@ -1,0 +1,36 @@
+info:
+  name: Start Recording
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.transcription.v1.TranscriptionService/StartRecording
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/transcription/v1/transcription.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "room_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Starts recording what is said in a room, as text. The audio is never saved. It goes on until it's paused or stopped. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `room_uuid` | Yes | The room to record. Replace the zeros with a `uuid` from **Watch Rooms**. |
+
+  ## Response
+  - `transcription`: The new one. Watch its text with **Watch Transcription**.
+  - `problems`: Why it didn't work:
+    - `INVALID_INPUT`: The UUID isn't valid
+    - `NOT_FOUND`: There is no room with this UUID
+    - `ALREADY_EXISTS`: The room is already being recorded, or it's paused
+    - `UNAVAILABLE`: It doesn't have a microphone that is plugged in and online, or too many rooms are being recorded

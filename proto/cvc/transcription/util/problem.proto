@@ -37,6 +37,7 @@ enum Field {
   HIGH_PASS_HZ           = 16;
   LOW_PASS_HZ            = 17;
   URL                    = 18;
+  TRANSCRIPTION_UUID     = 19;
 }
 
 enum ProblemType {
