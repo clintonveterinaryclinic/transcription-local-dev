@@ -1,0 +1,38 @@
+info:
+  name: Watch Api Keys
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyService/WatchApiKeys
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Streams your API keys. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  Sends all of them right away, then all of them again every time one changes.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `api_keys`: The oldest is first. The key itself is never in it. Each one has:
+  - `uuid`: The first part of the key. Isn't secret.
+  - `name`, and the `description` if there is one
+  - `state`: `ACTIVE` or `PAUSED`
+  - `created`: Seconds since 1970
+  - `expiration`: Seconds since 1970. Not set if it never expires. Expired ones stay in the list until they are deleted.
+  - `owner_uuid` and `owner_username`: Whose it is
+
+  ## When it ends
+  - `Unauthenticated`: This session was logged out or expired, this API key can't be used anymore, or you aren't active anymore
+  - `ResourceExhausted`: Too many streams are open on the server

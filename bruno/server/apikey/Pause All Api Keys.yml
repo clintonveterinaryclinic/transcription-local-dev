@@ -1,0 +1,26 @@
+info:
+  name: Pause All Api Keys
+  type: grpc
+  seq: 5
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyService/PauseAllApiKeys
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Pauses all of your API keys. Streams that use them end too. They have to be resumed one by one. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `problem`: Not set if all of them are paused, also if there are none

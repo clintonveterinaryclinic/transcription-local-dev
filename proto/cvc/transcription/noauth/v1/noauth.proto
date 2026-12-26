@@ -4,7 +4,7 @@ package cvc.transcription.noauth.v1;
 
 import "cvc/transcription/util/problem.proto";
 
-// Requests that can be made without a session token
+// Requests that can be made without a session token or an API key
 service NoAuth {
   // Login with your username and password
   rpc Login(LoginRequest) returns (LoginResponse);

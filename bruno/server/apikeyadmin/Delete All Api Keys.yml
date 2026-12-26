@@ -1,0 +1,26 @@
+info:
+  name: Delete All Api Keys
+  type: grpc
+  seq: 6
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyAdmin/DeleteAllApiKeys
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Deletes the API keys of everyone, also your own. Streams that use them end too. Can't be undone. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `problem`: Not set if all of them were deleted, also if there were none

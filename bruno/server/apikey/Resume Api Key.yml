@@ -1,0 +1,35 @@
+info:
+  name: Resume Api Key
+  type: grpc
+  seq: 6
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyService/ResumeApiKey
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "api_key_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Lets one of your API keys work again. It's still the same key. An expired one can be resumed, but still doesn't work. Needs a session: set `session-token` in the `local` environment to the token from **Login**. API keys get `PermissionDenied`.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `api_key_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Api Keys** |
+
+  ## Response
+  One of these:
+  - `api_key`: The API key after the change. Not a problem if it was already active.
+  - `problems`:
+    - `INVALID_INPUT`: `api_key_uuid` isn't a UUID
+    - `NOT_FOUND`: You don't have this API key, also if someone else does

@@ -26,7 +26,7 @@ grpc:
   auth: inherit
 
 docs: |-
-  Adds a new user. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+  Adds a new user. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**. API keys get `PermissionDenied`.
 
   The new user is `ACTIVE`, so they can log in right away.
 

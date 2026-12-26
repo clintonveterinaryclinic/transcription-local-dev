@@ -1,0 +1,35 @@
+info:
+  name: Pause Api Key
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyService/PauseApiKey
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "api_key_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Stops one of your API keys from working, until it's resumed. Streams that use it end too. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `api_key_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Api Keys** |
+
+  ## Response
+  One of these:
+  - `api_key`: The API key after the change. Not a problem if it was already paused.
+  - `problems`:
+    - `INVALID_INPUT`: `api_key_uuid` isn't a UUID
+    - `NOT_FOUND`: You don't have this API key, also if someone else does

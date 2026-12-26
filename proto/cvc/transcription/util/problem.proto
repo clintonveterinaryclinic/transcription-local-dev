@@ -49,6 +49,8 @@ enum Field {
   VERB                   = 28;
   QUESTION               = 29;
   ANSWER                 = 30;
+  API_KEY_UUID           = 31;
+  EXPIRATION             = 32;
 }
 
 enum ProblemType {

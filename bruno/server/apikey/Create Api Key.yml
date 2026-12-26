@@ -1,0 +1,42 @@
+info:
+  name: Create Api Key
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyService/CreateApiKey
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "name": "Exam 1 button",
+          "description": "By the door",
+          "never": true
+        }
+  auth: inherit
+
+docs: |-
+  Makes an API key, so a device or program can make requests without logging in. It can do what you can do, except for making and resuming API keys, adding users, changing passwords, and everything in `Auth`. Needs a session: set `session-token` in the `local` environment to the token from **Login**. API keys get `PermissionDenied`.
+
+  The key is only sent this once. To try it, paste it into the `api-key` variable of the `local` environment, and use **Get This Api Key Details**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `name` | Yes | Human readable. Doesn't have to be unique. |
+  | `description` | No | |
+  | `never` | One of these | `true` if it never expires |
+  | `expiration` | One of these | Seconds since 1970. Has to be in the future. Send it instead of `never`. |
+
+  ## Response
+  One of these:
+  - `created`: The `details`, and the `key` that the device sends in `x-api-key`
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was made.
+    - `INVALID_INPUT`: A field is missing, or isn't allowed
+    - `UNAVAILABLE`: You have too many API keys. Paused and expired ones count too.

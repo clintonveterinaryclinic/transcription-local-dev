@@ -1,0 +1,33 @@
+info:
+  name: Get This Api Key Details
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyService/GetThisApiKeyDetails
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-api-key}}"
+      value: "{{api-key}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Gets the API key that this request is made with, like how much time it has left. Programs can use this for their logs.
+
+  This one shows how to use an API key: send it in the `x-api-key` metadata, instead of `x-session-token`. Set `api-key` in the `local` environment to the `key` from **Create Api Key**. In any other request, replace the metadata with `{{md-api-key}}` and `{{api-key}}` to make it with the API key. With both of them, every request ends with `Unauthenticated`.
+
+  ## Request
+  No fields.
+
+  ## Response
+  - `api_key`: The same as in **Watch Api Keys**
+  - `seconds_left`: How long it still works. Not set if it never expires.
+
+  ## Errors
+  - `Unauthenticated`: The API key is wrong, paused, expired, or deleted, or its owner isn't active. It doesn't say which.
+  - `PermissionDenied`: It was made with a session token

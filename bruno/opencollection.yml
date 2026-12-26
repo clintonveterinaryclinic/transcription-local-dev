@@ -31,6 +31,9 @@ request:
     - name: md-session
       value: x-session-token
       description: Metadata key for session token
+    - name: md-api-key
+      value: x-api-key
+      description: Metadata key for API key, instead of the session token
 bundled: false
 extensions:
   bruno:

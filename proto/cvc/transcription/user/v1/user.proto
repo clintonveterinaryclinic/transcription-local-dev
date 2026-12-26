@@ -22,13 +22,15 @@ service UserAdmin {
   // Search for users in every state.
   rpc SearchForUser(SearchForUserRequest) returns (SearchForUserResponse);
 
-  // Add a new user. They are ACTIVE, so they can log in right away.
+  // Add a new user. They are ACTIVE, so they can log in right away. Can't be used with an
+  // API key.
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
 
   // Update the details of a user. Only changes the fields that are sent.
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
 
   // Change the password of a user and log them out everywhere. Doesn't work on admins.
+  // Can't be used with an API key.
   rpc ChangeUserPassword(ChangeUserPasswordRequest) returns (ChangeUserPasswordResponse);
 
   // Unlock a user who used the wrong password too many times.

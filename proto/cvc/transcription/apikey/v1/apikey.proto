@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+package cvc.transcription.apikey.v1;
+
+import "cvc/transcription/apikey/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
+
+// For managing your own API keys. Everyone who is logged in can have some.
+//
+// Send the key in the x-api-key metadata, instead of x-session-token. A request with both
+// ends with UNAUTHENTICATED. API keys can make every request that their user can, except
+// CreateApiKey, ResumeApiKey, RegisterUser, ChangeUserPassword, and everything in Auth.
+// Those end with PERMISSION_DENIED, because they need someone who is logged in.
+service ApiKeyService {
+  // Make an API key. There is a limit for how many a user can have, also counting the ones
+  // that are paused or expired.
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
+
+  // Get details about the API key that this request is made with, like how much time it has
+  // left. Ends with PERMISSION_DENIED if it's made with a session token.
+  rpc GetThisApiKeyDetails(GetThisApiKeyDetailsRequest) returns (GetThisApiKeyDetailsResponse);
+
+  // Watch your API keys. Sends all of them right away, then all of them again every time
+  // one changes. The oldest is first.
+  // Ends with UNAUTHENTICATED when this session ends, or this API key can't be used anymore.
+  rpc WatchApiKeys(WatchApiKeysRequest) returns (stream WatchApiKeysResponse);
+
+  // Stop an API key from working, until it's resumed. Streams that use it end too.
+  rpc PauseApiKey(PauseApiKeyRequest) returns (PauseApiKeyResponse);
+
+  // Pause all of your API keys
+  rpc PauseAllApiKeys(PauseAllApiKeysRequest) returns (PauseAllApiKeysResponse);
+
+  // Let a paused API key work again. It's still the same key.
+  rpc ResumeApiKey(ResumeApiKeyRequest) returns (ResumeApiKeyResponse);
+
+  // Delete an API key. Streams that use it end too. Can't be undone.
+  rpc DeleteApiKey(DeleteApiKeyRequest) returns (DeleteApiKeyResponse);
+
+  // Delete all of your API keys. Can't be undone.
+  rpc DeleteAllApiKeys(DeleteAllApiKeysRequest) returns (DeleteAllApiKeysResponse);
+}
+
+// For managing the API keys of everyone. Every request needs ADMIN privileges. Does the
+// same as ApiKeyService, but for the API keys of all users. Nobody can make one for someone
+// else, or see the key itself.
+service ApiKeyAdmin {
+  // Watch the API keys of everyone. Sorted by the username of the owner, then the oldest is
+  // first. Ends with PERMISSION_DENIED when this user isn't an admin anymore.
+  rpc WatchApiKeys(WatchApiKeysRequest) returns (stream WatchApiKeysResponse);
+
+  rpc PauseApiKey(PauseApiKeyRequest) returns (PauseApiKeyResponse);
+
+  // Pause every API key of every user, also your own
+  rpc PauseAllApiKeys(PauseAllApiKeysRequest) returns (PauseAllApiKeysResponse);
+
+  // Can't be used with an API key either
+  rpc ResumeApiKey(ResumeApiKeyRequest) returns (ResumeApiKeyResponse);
+
+  rpc DeleteApiKey(DeleteApiKeyRequest) returns (DeleteApiKeyResponse);
+
+  // Delete every API key of every user, also your own. Can't be undone.
+  rpc DeleteAllApiKeys(DeleteAllApiKeysRequest) returns (DeleteAllApiKeysResponse);
+}
+
+message CreateApiKeyRequest {
+  string          name        = 1;
+  optional string description = 2;
+
+  // Required, so nobody makes one that never expires by accident
+  oneof expires {
+    // Unix timestamp in seconds. Has to be in the future.
+    int64 expiration = 3;
+
+    // Always true
+    bool  never      = 4;
+  }
+}
+
+message CreateApiKeyResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    CreatedApiKey                              created  = 2;
+  }
+}
+
+message CreatedApiKey {
+  ApiKey details = 1;
+
+  // What the device sends in x-api-key. Only sent this once, it can't be found out later.
+  string key     = 2;
+}
+
+message GetThisApiKeyDetailsRequest {}
+
+message GetThisApiKeyDetailsResponse {
+  ApiKey         api_key      = 1;
+
+  // How long it still works, so the clock of the device doesn't have to be right. Not set
+  // if it never expires.
+  optional int64 seconds_left = 2;
+}
+
+message WatchApiKeysRequest {}
+
+message WatchApiKeysResponse {
+  // All of them, not only what changed. Empty if there are none.
+  repeated ApiKey api_keys = 1;
+}
+
+message PauseApiKeyRequest {
+  string api_key_uuid = 1;
+}
+
+message PauseApiKeyResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    ApiKey                                     api_key  = 2;
+  }
+}
+
+message PauseAllApiKeysRequest {}
+
+message PauseAllApiKeysResponse {
+  // Not set if all of them are paused, also if there are none
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message ResumeApiKeyRequest {
+  string api_key_uuid = 1;
+}
+
+message ResumeApiKeyResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    ApiKey                                     api_key  = 2;
+  }
+}
+
+message DeleteApiKeyRequest {
+  string api_key_uuid = 1;
+}
+
+message DeleteApiKeyResponse {
+  // Not set if it was deleted
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message DeleteAllApiKeysRequest {}
+
+message DeleteAllApiKeysResponse {
+  // Not set if all of them were deleted, also if there were none
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}

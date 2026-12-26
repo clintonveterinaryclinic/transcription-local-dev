@@ -1,0 +1,33 @@
+info:
+  name: Delete Api Key
+  type: grpc
+  seq: 5
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.apikey.v1.ApiKeyAdmin/DeleteApiKey
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/apikey/v1/apikey.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "api_key_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Deletes an API key of anyone. Streams that use it end too. Can't be undone. To only stop it for a while, use **Pause Api Key**. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `api_key_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Api Keys** |
+
+  ## Response
+  `problem`: Not set if it was deleted
+  - `INVALID_INPUT`: `api_key_uuid` isn't a UUID
+  - `NOT_FOUND`: The API key doesn't exist

@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package cvc.transcription.apikey.v1;
+
+enum ApiKeyState {
+  // Never sent
+  UNKNOWN_API_KEY_STATE = 0;
+  ACTIVE                = 1;
+  // Can't be used, until it's resumed
+  PAUSED                = 2;
+}
+
+// Lets a device or program make requests without logging in. Belongs to a user, and can do
+// what that user can do right now. Only works while the user is active.
+message ApiKey {
+  // Isn't secret
+  string          uuid           = 1;
+
+  // Human readable, like "Exam 1 button". Not unique.
+  string          name           = 2;
+
+  optional string description    = 3;
+  ApiKeyState     state          = 4;
+
+  // Unix timestamp in seconds
+  int64           created        = 5;
+
+  // Unix timestamp in seconds. Not set if it never expires. An expired one can't be used,
+  // but stays until it's deleted.
+  optional int64  expiration     = 6;
+
+  // Whose it is
+  string          owner_uuid     = 7;
+  // Unique, and never changes
+  string          owner_username = 8;
+}

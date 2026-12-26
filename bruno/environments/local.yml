@@ -3,3 +3,6 @@ variables:
   - secret: true
     name: session-token
     description: Session token returned by Login
+  - secret: true
+    name: api-key
+    description: Key returned by Create Api Key

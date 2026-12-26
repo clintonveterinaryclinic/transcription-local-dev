@@ -90,3 +90,5 @@ After changing a `.proto` file, run `apply` in a dev container terminal to regen
 Open the `bruno` folder as a collection in [Bruno](https://www.usebruno.com/downloads). Any gRPC call you define should also be added there. Hosts and ports are variables on the `server`, `microphone` and `ai` folders. Requests from `backend` are in the folder of the server that they run on.
 
 Select the `local` environment. After logging in, paste the session token into its `session-token` variable. It's a secret variable, so its value is only saved on your computer and never in this repo. Don't add it to a folder, that would save it here and override the secret one.
+
+The same goes for API keys, with the `api-key` variable. The docs of **Get This Api Key Details** in the `apikey` folder say how to use one.
