@@ -1,0 +1,35 @@
+info:
+  name: Copy Tree
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.tree.v1.TreeService/CopyTree
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/tree/v1/tree.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "tree_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Copies a question tree to your own library, so you can change it. Can be anyone's, also your own. Later changes to one of them don't change the other. Needs `DOCTOR` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `tree_uuid` | Yes | The tree to copy. Replace the zeros with a `uuid` from **Watch Trees**. |
+
+  ## Response
+  One of these:
+  - `tree`: The new one, with its own `uuid` and you as the owner
+  - `problems`: Why it wasn't copied
+    - `INVALID_INPUT`: The UUID isn't valid
+    - `NOT_FOUND`: There is no tree with this UUID

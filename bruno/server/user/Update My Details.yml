@@ -17,7 +17,8 @@ grpc:
         {
           "first_name": "Alexander",
           "last_name": "  Smith   ",
-          "alias": "alex "
+          "alias": "alex ",
+          "llm_context": "I'm a vet, and I like short notes"
         }
   auth: inherit
 
@@ -32,8 +33,9 @@ docs: |-
   | `first_name` | No | Can't be blank |
   | `last_name` | No | Can't be blank |
   | `alias` | No | Send `""` to remove it |
+  | `llm_context` | No | What the AI should know about you in a chat. Only used for new chats. Send `""` to remove it. |
 
   ## Response
   One of these:
-  - `user`: Your details after the change
+  - `user`: Your details after the change. Without `llm_context`, **Watch My Details** has that.
   - `problems`: Every field that isn't allowed. Nothing was changed.

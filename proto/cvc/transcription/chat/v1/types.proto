@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package cvc.transcription.chat.v1;
+
+// Who wrote a part of a chat
+enum Actor {
+  // Never sent
+  UNKNOWN_ACTOR = 0;
+  USER          = 1;
+  // What the AI knows, like the text of the transcription. Added when the chat starts.
+  CONTEXT       = 2;
+  AI            = 3;
+}
+
+enum ChatState {
+  // Never sent
+  UNKNOWN_CHAT_STATE = 0;
+  // The user can send a message
+  READY              = 1;
+  // The AI is writing an answer, or waiting to. Goes on if the client leaves.
+  ANSWERING          = 2;
+}
+
+// Questions about a transcription, answered by an AI. The answers can be wrong.
+message Chat {
+  string          uuid               = 1;
+
+  // The owner. Only they can send messages.
+  string          user_uuid          = 2;
+  // Unique, and never changes
+  string          username           = 3;
+
+  string          transcription_uuid = 4;
+  // Human readable. What the room was called when the transcription was started.
+  string          room_name          = 5;
+
+  // Unix timestamps in seconds. Updated is when it last got a message or an answer.
+  int64           created            = 6;
+  int64           updated            = 7;
+
+  ChatState       state              = 8;
+
+  // Why there is no answer to the last message. Can be shown to the user. If it's READY,
+  // then it gave up. Not set if nothing is wrong.
+  optional string problem            = 9;
+
+  // The first message of the user, to recognize the chat. Can be cut off.
+  string          title              = 10;
+}
+
+// A part of a chat
+message ChatChunk {
+  Actor  actor = 1;
+
+  // Never empty
+  string text  = 2;
+
+  // Unix timestamp in seconds
+  int64  time  = 3;
+}

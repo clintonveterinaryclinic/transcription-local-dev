@@ -1,0 +1,117 @@
+info:
+  name: Add Tree
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.tree.v1.TreeService/AddTree
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/tree/v1/tree.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "name": "Checkup",
+          "description": "For every healthy animal",
+          "questions": [
+            {
+              "text": "How was the heartbeat?",
+              "options": [
+                {
+                  "text": "Normal"
+                },
+                {
+                  "text": "Abnormal - fast",
+                  "questions": [
+                    {
+                      "text": "What was the heart rate?"
+                    }
+                  ]
+                },
+                {
+                  "text": "Abnormal - slow",
+                  "questions": [
+                    {
+                      "text": "What was the heart rate?"
+                    }
+                  ]
+                },
+                {
+                  "text": "Arrhythmic",
+                  "questions": [
+                    {
+                      "text": "Was an ECG made?",
+                      "options": [
+                        {
+                          "text": "Yes",
+                          "questions": [
+                            {
+                              "text": "What did the ECG show?"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "No"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "How was the temperature?",
+              "options": [
+                {
+                  "text": "Normal"
+                },
+                {
+                  "text": "Low",
+                  "questions": [
+                    {
+                      "text": "What was the temperature?"
+                    }
+                  ]
+                },
+                {
+                  "text": "High",
+                  "questions": [
+                    {
+                      "text": "What was the temperature?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+  auth: inherit
+
+docs: |-
+  Adds a question tree to your library. Needs `DOCTOR` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `name` | Yes | Doesn't have to be unique |
+  | `description` | No | |
+  | `questions` | No | The ones that are always asked, in order. Can be added later with **Edit Tree**. |
+
+  Every question has a `text`, and can have `options`:
+  - **With options**, one of them is picked. It needs at least 2, and they have to be different. Don't add one for something that wasn't mentioned, that's always possible.
+  - **Without options**, it gets an answer in words.
+
+  An option has a `text`, and can have `questions` that are only asked if it's picked. Those can have options too.
+
+  A question with options can also have `not_mentioned`, with questions that are only asked if the answer wasn't mentioned. For yes or no, use the options `Yes` and `No`.
+
+  There can be at most 500 questions in a tree, 10 levels of them, and 20 options in a question.
+
+  ## Response
+  One of these:
+  - `tree`: The new one, with you as the owner
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was added.

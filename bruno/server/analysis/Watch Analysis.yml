@@ -1,0 +1,42 @@
+info:
+  name: Watch Analysis
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.analysis.v1.AnalysisService/WatchAnalysis
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/analysis/v1/analysis.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "analysis_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Streams an analysis. Sends all of it right away, then all of it again every time there are new answers. Doesn't end when it's done. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `analysis_uuid` | Yes | Replace the zeros with a `uuid` from **Get Analyses** or **Start Analysis** |
+
+  ## Response
+  `analysis`: As it is now
+  - `state`: `RUNNING`, `DONE`, or `FAILED`. Use **Retry Analysis** if it `FAILED`.
+  - `problem`: Why it doesn't go on. While it's `RUNNING`, it's tried again by itself.
+  - `questions`: Only the ones that apply. Ones that follow an answer are added when that answer is known, and `depth` is how many questions they follow.
+  - `answer`: Not there while the AI is still answering. It has the `option` that was picked, or a `text` for an open question. With neither, it wasn't mentioned. `confidence` is from 0 to 1.
+
+  ## When it ends
+  - `InvalidArgument`: The UUID isn't valid
+  - `NotFound`: There is no analysis with this UUID
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `PermissionDenied`: Your privileges were lowered below `STAFF`
+  - `ResourceExhausted`: Too many streams are open on the server

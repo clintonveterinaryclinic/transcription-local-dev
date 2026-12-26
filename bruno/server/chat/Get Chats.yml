@@ -1,0 +1,32 @@
+info:
+  name: Get Chats
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.chat.v1.ChatService/GetChats
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/chat/v1/chat.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Gets your chats, without their text. The one that got a message or an answer last is first. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `after` | No | Only gets the ones after this one. To get the next page, send the `updated` and `uuid` of the last one you have. |
+  | `transcription_uuid` | No | Only gets the ones about this transcription |
+  | `everyone` | No | `true` also gets the ones of other users. Only does something for admins. |
+
+  ## Response
+  One of these:
+  - `chats`: At most 50 `chats`, and `has_more` if there are older ones
+  - `problems`: Why it didn't work

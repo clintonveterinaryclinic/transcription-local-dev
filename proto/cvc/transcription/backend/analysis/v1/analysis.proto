@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package cvc.transcription.backend.analysis.v1;
+
+// Runs on transcription-ai. The transcription server is the only client.
+// Nothing is saved there.
+service AnalysisBackend {
+  // Answer questions about a transcription. Sends the answers as soon as they are known, in
+  // any order. Only answers questions that apply, so a question that follows another option
+  // than the one that was picked never gets one. Transcribing goes first, so it can wait.
+  // Ends with OK when every question that applies has an answer, and otherwise with:
+  // - INVALID_ARGUMENT if the questions aren't valid
+  // - OUT_OF_RANGE if it's too long for the models. Trying again doesn't help.
+  // - RESOURCE_EXHAUSTED if too many are waiting
+  // - UNAVAILABLE if it's stopping, or can't answer right now
+  rpc Analyze(AnalyzeRequest) returns (stream AnalyzeResponse);
+}
+
+message Line {
+  // When it was said, in milliseconds since the start
+  int64  time_ms = 1;
+  string text    = 2;
+}
+
+message Question {
+  string          text    = 1;
+
+  // One of them is picked. Empty for an open question.
+  repeated string options = 2;
+
+  // Only asked after this answer. Always asked if it isn't set.
+  optional Parent parent  = 3;
+}
+
+message Parent {
+  // Index of the question in the request, lower than its own
+  int32          question = 1;
+
+  // Index of the option. Not set for when it wasn't mentioned.
+  optional int32 option   = 2;
+}
+
+message AnalyzeRequest {
+  // In the order they were said
+  repeated Line     lines     = 1;
+  repeated Question questions = 2;
+}
+
+message Answer {
+  // Index of the question in the request
+  int32 question = 1;
+
+  // Neither of them if it wasn't mentioned
+  oneof result {
+    // Index of the option
+    int32  option = 2;
+
+    // To an open question
+    string text   = 3;
+  }
+
+  // From 0 to 1. Only for questions with options.
+  optional float confidence = 4;
+}
+
+message AnalyzeResponse {
+  repeated Answer answers = 1;
+}

@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package cvc.transcription.analysis.v1;
+
+import "cvc/transcription/analysis/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
+
+// Answers the questions of a question tree from a transcription. Everyone who can see
+// transcriptions can see all of them.
+// Everything in here needs STAFF privileges or higher.
+service AnalysisService {
+  // Start answering the questions of a tree. The transcription has to be stopped. Goes on
+  // when the client leaves. Later changes to the tree don't change it.
+  rpc StartAnalysis(StartAnalysisRequest) returns (StartAnalysisResponse);
+
+  // Start again after it FAILED.
+  rpc RetryAnalysis(RetryAnalysisRequest) returns (RetryAnalysisResponse);
+
+  // Get the analyses of a transcription, newest first and without their questions.
+  rpc GetAnalyses(GetAnalysesRequest) returns (GetAnalysesResponse);
+
+  // Watch an analysis. Sends all of it right away, then all of it again every time there
+  // are new answers.
+  // Ends with NOT_FOUND if it doesn't exist, with PERMISSION_DENIED when the privileges are
+  // lowered, and with UNAUTHENTICATED when this session ends.
+  rpc WatchAnalysis(WatchAnalysisRequest) returns (stream WatchAnalysisResponse);
+}
+
+message StartAnalysisRequest {
+  string transcription_uuid = 1;
+
+  // Can be anyone's. Needs at least one question.
+  string tree_uuid          = 2;
+}
+
+message StartAnalysisResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Analysis                                   analysis = 2;
+  }
+}
+
+message RetryAnalysisRequest {
+  string analysis_uuid = 1;
+}
+
+message RetryAnalysisResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Analysis                                   analysis = 2;
+  }
+}
+
+message GetAnalysesRequest {
+  string transcription_uuid = 1;
+}
+
+message AnalysisList {
+  repeated Analysis analyses = 1;
+}
+
+message GetAnalysesResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    AnalysisList                               analyses = 2;
+  }
+}
+
+message WatchAnalysisRequest {
+  string analysis_uuid = 1;
+}
+
+message WatchAnalysisResponse {
+  Analysis analysis = 1;
+}

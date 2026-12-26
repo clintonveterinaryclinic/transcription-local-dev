@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package cvc.transcription.chat.v1;
+
+import "cvc/transcription/chat/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
+
+// For asking an AI about a transcription. Its answers can be wrong, so tell the user.
+// Users only see their own chats, and admins see all of them. A chat of someone else
+// is NOT_FOUND for everyone who can't see it.
+// Everything in here needs STAFF privileges or higher.
+service ChatService {
+  // Start a chat about a transcription, with the first message. Only after its recording
+  // was stopped. The AI gets the text of the transcription, and the llm_context of the
+  // user. Watch the chat for the answer.
+  rpc StartChat(StartChatRequest) returns (StartChatResponse);
+
+  // Send another message in your own chat. Not possible while the AI is answering.
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+
+  // Try again after the AI gave up on an answer. Only in your own chat.
+  rpc RetryAnswer(RetryAnswerRequest) returns (RetryAnswerResponse);
+
+  // Get the chats that changed last, without their text. Newest first.
+  rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
+
+  // Watch a chat. Sends all of it right away, and then what is new. Doesn't end when
+  // there is an answer.
+  // Ends with:
+  // - INVALID_ARGUMENT if the UUID isn't one
+  // - NOT_FOUND if the chat doesn't exist, or this user can't see it
+  // - PERMISSION_DENIED when the privileges are lowered
+  // - UNAUTHENTICATED when this session ends
+  rpc WatchChat(WatchChatRequest) returns (stream WatchChatResponse);
+}
+
+message StartChatRequest {
+  string transcription_uuid = 1;
+
+  // The first message
+  string text               = 2;
+}
+
+message StartChatResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Chat                                       chat     = 2;
+  }
+}
+
+message SendMessageRequest {
+  string chat_uuid = 1;
+  string text      = 2;
+}
+
+message SendMessageResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Chat                                       chat     = 2;
+  }
+}
+
+message RetryAnswerRequest {
+  string chat_uuid = 1;
+}
+
+message RetryAnswerResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Chat                                       chat     = 2;
+  }
+}
+
+message GetChatsRequest {
+  // Only the ones after this one. To get the next page, send the last one you have.
+  optional ChatPosition after              = 1;
+
+  // Only the ones about this transcription
+  optional string       transcription_uuid = 2;
+
+  // Also the ones of other users. Only does something for admins.
+  bool                  everyone           = 3;
+}
+
+// Where a chat is in the list. Has the time too, because a chat moves to the top when it
+// changes.
+message ChatPosition {
+  int64  updated = 1;
+  string uuid    = 2;
+}
+
+message GetChatsResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    ChatList                                   chats    = 2;
+  }
+}
+
+message ChatList {
+  // At most 50
+  repeated Chat chats    = 1;
+
+  // If there are older ones
+  bool          has_more = 2;
+}
+
+message WatchChatRequest {
+  string chat_uuid = 1;
+}
+
+message WatchChatResponse {
+  // As it is now
+  Chat               chat       = 1;
+
+  // Won't change anymore. The first response has all of them, and after that only what is
+  // new, in order.
+  repeated ChatChunk new_chunks = 2;
+
+  // The answer so far, while the AI is writing it. Replaces the last draft. Not saved.
+  // Not set if there isn't one.
+  optional string    draft      = 3;
+}

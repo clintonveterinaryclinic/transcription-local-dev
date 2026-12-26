@@ -1,0 +1,35 @@
+info:
+  name: Get Tree
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.tree.v1.TreeService/GetTree
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/tree/v1/tree.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "tree_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Gets a question tree with its questions. Can be anyone's. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `tree_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Trees** |
+
+  ## Response
+  One of these:
+  - `tree`: With its `questions`, see **Add Tree**
+  - `problems`: Why it didn't work
+    - `INVALID_INPUT`: The UUID isn't valid
+    - `NOT_FOUND`: There is no tree with this UUID

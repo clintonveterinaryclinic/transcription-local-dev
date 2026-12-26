@@ -1,0 +1,34 @@
+info:
+  name: Watch Trees
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.tree.v1.TreeService/WatchTrees
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/tree/v1/tree.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: "{}"
+  auth: inherit
+
+docs: |-
+  Streams the question trees of everyone, without their questions. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Every user has their own library. Everyone who is logged in can see all of them, but only the owner can change a tree. Use **Copy Tree** to change one of someone else.
+
+  Sends all of them right away, then all of them again every time one changes.
+
+  ## Request
+  No fields.
+
+  ## Response
+  `trees`: Every tree, sorted by name. Each one has a `uuid`, a `name`, a `description` if there is one, when it was last `updated`, its `question_count`, and the `owner_uuid` and `owner_username` of whose library it's in. Your own can also have `is_favorite`. Use **Get Tree** for the questions.
+
+  ## When it ends
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `ResourceExhausted`: Too many streams are open on the server

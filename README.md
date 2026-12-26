@@ -9,9 +9,9 @@ This repo is how the other transcription repos share information. If it's a reso
 ## Repos
 | Repo | Purpose |
 | --- | --- |
-| `transcription-server` | Users, recordings and transcriptions |
+| `transcription-server` | Users, recordings, transcriptions, chats about them, and analyses |
 | `transcription-microphone` | Finds the microphones that are plugged in, and streams their audio |
-| `transcription-ai` | Turns speech into text |
+| `transcription-ai` | Turns speech into text, and answers questions about it |
 | `transcription-flutter-frontend` | Flutter frontend |
 
 They work together like this:
@@ -24,7 +24,7 @@ app  ──▶  transcription-server  ──▶  transcription-microphone (one f
 ```
 The app only talks to the transcription server. The transcription server stays connected to every microphone server that an admin added, and saves which microphones they have. When an admin listens to a microphone, it passes the audio on.
 
-While a room is recorded, the transcription server sends the audio of its microphone to `transcription-ai`, and saves the text that comes back. The audio is never saved.
+While a room is recorded, the transcription server sends the audio of its microphone to `transcription-ai`, and saves the text that comes back. The audio is never saved. Chats about a transcription work the same way: `transcription-ai` writes the answers, and the transcription server saves them. The same goes for analyses, which answer the questions of a question tree.
 
 ## Forwarded Ports
 | Host Port | Protocol | Container | Service |
@@ -75,7 +75,7 @@ The directory says who a request is for:
 
 - The app can't use anything in `backend`, and doesn't generate code for it.
 - The transcription server only uses `backend` as a client. It has a test that fails if it offers one of those services.
-- `backend` can import from the other directories, but they can't import from `backend`. That's why the types that both use, like `MicrophoneSettings`, are in `microphone/v1`.
+- `backend` can import from the other directories, but they can't import from `backend`. That's why the types that both use, like `MicrophoneSettings` and `ChatChunk`, are in `microphone/v1` and `chat/v1`.
 - Something the app and the transcription server both do gets its own request in each, even if they look the same.
 - Don't call a directory `internal`. Go doesn't allow importing those.
 

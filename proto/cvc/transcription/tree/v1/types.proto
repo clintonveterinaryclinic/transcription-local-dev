@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package cvc.transcription.tree.v1;
+
+// Questions about an exam, for filling it in from a transcription. In the
+// library of one user, but everyone can see it.
+message Tree {
+  string            uuid           = 1;
+
+  // Human readable. Not unique.
+  string            name           = 2;
+
+  optional string   description    = 3;
+
+  // Unix timestamp in seconds of when it was last changed
+  int64             updated        = 4;
+
+  // How many questions it has, with the ones that follow an option
+  int32             question_count = 5;
+
+  // The ones that are always asked, in order. Left out by WatchTrees.
+  repeated Question questions      = 6;
+
+  // Whose library it's in. Only they can change it.
+  string            owner_uuid     = 7;
+  // Unique, and never changes
+  string            owner_username = 8;
+
+  // If the owner wants it to be first. Only sent to the owner.
+  bool              is_favorite    = 9;
+}
+
+// With options, one of them is picked. Something that wasn't mentioned is always possible
+// too, so don't add an option for that. Without options it's an open question, that gets
+// an answer in words.
+message Question {
+  // Like "How was the heartbeat?"
+  string            text          = 1;
+
+  // None, or at least 2
+  repeated Option   options       = 2;
+
+  // Only asked if the answer wasn't mentioned, so none of the options is picked. Has to be
+  // empty for an open question.
+  repeated Question not_mentioned = 3;
+}
+
+message Option {
+  // Like "Abnormal - fast". Different from the other options of the question.
+  string            text      = 1;
+
+  // Only asked if this option is picked, like "What was the heart rate?"
+  repeated Question questions = 2;
+}

@@ -1,0 +1,40 @@
+info:
+  name: Start Chat
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.chat.v1.ChatService/StartChat
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/chat/v1/chat.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "transcription_uuid": "00000000-0000-0000-0000-000000000000",
+          "text": "What is wrong with the animal?"
+        }
+  auth: inherit
+
+docs: |-
+  Starts a chat with an AI about a transcription, with the first message. The server gets the answer, so watch it with **Watch Chat**. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  The AI gets the text of the transcription, and what you wrote about yourself in `llm_context`, see **Update My Details**. Its answers can be wrong.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `transcription_uuid` | Yes | It has to be stopped. Replace the zeros with a `uuid` from **Get Transcriptions**. |
+  | `text` | Yes | The first message |
+
+  ## Response
+  One of these:
+  - `chat`: The new one. It's `ANSWERING`.
+  - `problems`: Why it wasn't started
+    - `INVALID_INPUT`: The UUID isn't valid, or the message is blank or too long
+    - `NOT_FOUND`: There is no transcription with this UUID
+    - `UNAVAILABLE`: It's still being recorded, its last text is still being transcribed, or nothing was said

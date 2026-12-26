@@ -1,0 +1,38 @@
+info:
+  name: Send Message
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.chat.v1.ChatService/SendMessage
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/chat/v1/chat.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "chat_uuid": "00000000-0000-0000-0000-000000000000",
+          "text": "Write a short summary"
+        }
+  auth: inherit
+
+docs: |-
+  Sends another message in your own chat. Not possible while the AI is answering. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `chat_uuid` | Yes | Replace the zeros with a `uuid` from **Get Chats** |
+  | `text` | Yes | The message |
+
+  ## Response
+  One of these:
+  - `chat`: The chat after the change. It's `ANSWERING`.
+  - `problems`: Why it wasn't sent
+    - `INVALID_INPUT`: The UUID isn't valid, or the message is blank or too long
+    - `NOT_FOUND`: There is no chat with this UUID, or it isn't yours
+    - `UNAVAILABLE`: The AI is still answering

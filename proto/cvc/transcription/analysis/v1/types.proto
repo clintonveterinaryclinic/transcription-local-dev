@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package cvc.transcription.analysis.v1;
+
+enum AnalysisState {
+  UNKNOWN = 0;
+  // The AI is still answering the questions
+  RUNNING = 1;
+  // There is an answer to every question
+  DONE    = 2;
+  // The AI gave up, the problem says why. Can be started again with RetryAnalysis.
+  FAILED  = 3;
+}
+
+// The questions of a question tree, answered from a transcription. The answers can be
+// wrong, so the user has to be told that.
+message Analysis {
+  string                    uuid               = 1;
+
+  // Who started it. The username never changes.
+  string                    user_uuid          = 2;
+  string                    username           = 3;
+
+  string                    transcription_uuid = 4;
+
+  // Human readable, from when it was started
+  string                    tree_name          = 5;
+
+  // Unix timestamp in seconds
+  int64                     created            = 6;
+  AnalysisState             state              = 7;
+
+  // Why it doesn't go on. While it's RUNNING, it's tried again by itself.
+  optional string           problem            = 8;
+
+  // Only the ones that apply, in order. Questions that follow an answer are added when
+  // that answer is known. Left out by GetAnalyses.
+  repeated AnsweredQuestion questions          = 9;
+}
+
+message AnsweredQuestion {
+  string          text       = 1;
+
+  // How many questions it follows
+  int32           depth      = 2;
+
+  // Empty for an open question
+  repeated string options    = 3;
+
+  // Not set while the AI is still answering
+  optional Answer answer     = 4;
+}
+
+message Answer {
+  // Neither of them if it wasn't mentioned
+  oneof result {
+    // One of the options
+    string option = 1;
+
+    // To an open question, in words
+    string text   = 2;
+  }
+
+  // How sure the AI is, from 0 to 1. Only for questions with options.
+  optional float confidence = 3;
+}

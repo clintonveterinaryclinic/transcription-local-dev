@@ -1,0 +1,42 @@
+info:
+  name: Watch Chat
+  type: grpc
+  seq: 5
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.chat.v1.ChatService/WatchChat
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/chat/v1/chat.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "chat_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Streams a chat. Sends all of it right away, and then what is new. Doesn't end when there is an answer. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Users can only watch their own chats, and admins all of them.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `chat_uuid` | Yes | Replace the zeros with a `uuid` from **Get Chats** or **Start Chat** |
+
+  ## Response
+  - `chat`: As it is now. Its `state` is `ANSWERING` until there is an answer, and then `READY`. If it's `READY` and has a `problem`, the AI gave up. Use **Retry Answer** to try again.
+  - `new_chunks`: What wasn't sent before, in order. The `actor` is `CONTEXT` for what the AI knows, `USER`, or `AI`.
+  - `draft`: The answer so far, while the AI is writing it. Replaces the last one, and isn't saved.
+
+  ## When it ends
+  - `InvalidArgument`: The UUID isn't valid
+  - `NotFound`: There is no chat with this UUID, or you can't see it
+  - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore
+  - `PermissionDenied`: Your privileges were lowered below `STAFF`
+  - `ResourceExhausted`: Too many streams are open on the server

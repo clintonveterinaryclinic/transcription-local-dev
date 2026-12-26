@@ -1,0 +1,52 @@
+info:
+  name: Analyze
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{ai-grpc-host}}:{{ai-grpc-port}}"
+  method: /cvc.transcription.backend.analysis.v1.AnalysisBackend/Analyze
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/backend/analysis/v1/analysis.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "lines": [
+            {
+              "time_ms": 5000,
+              "text": "This dog is limping since yesterday."
+            }
+          ],
+          "questions": [
+            {
+              "text": "What kind of animal is it?",
+              "options": ["Dog", "Cat"]
+            },
+            {
+              "text": "What is wrong with the dog?",
+              "parent": {
+                "question": 0,
+                "option": 0
+              }
+            }
+          ]
+        }
+  auth: inherit
+
+docs: |-
+  Answers questions about a transcription. Doesn't need a session, because the transcription server is the one that uses this. Nothing is saved.
+
+  ## Request
+  - `lines`: What was said, in order, with the time in milliseconds
+  - `questions`: Each one has a `text`. One of the `options` is picked, and without them it's an open question. With a `parent`, it's only asked after that answer. Leave out the `option` of the `parent` for when it wasn't mentioned.
+
+  ## Response
+  `answers`: New ones, in any order. Each one has the index of the `question`, and the index of an `option`, or a `text`. With neither, it wasn't mentioned. Questions that don't apply never get an answer.
+
+  ## Ends with
+  - `OK`: Every question that applies has an answer
+  - `InvalidArgument`: The questions aren't valid
+  - `OutOfRange`: It's too long for the models
+  - `ResourceExhausted`: Too many are waiting
+  - `Unavailable`: It's stopping, there is no model, or it can't answer right now

@@ -1,0 +1,43 @@
+info:
+  name: Edit Tree
+  type: grpc
+  seq: 5
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.tree.v1.TreeService/EditTree
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/tree/v1/tree.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "tree_uuid": "00000000-0000-0000-0000-000000000000",
+          "name": "Checkup for cats"
+        }
+  auth: inherit
+
+docs: |-
+  Changes your own question tree. Admins can't change the ones of others either. Needs `DOCTOR` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Only the fields you send are changed, so leave out the ones that should stay the same.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `tree_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Trees** |
+  | `name` | No | Can't be blank |
+  | `description` | No | Send `""` to remove it |
+  | `questions` | No | Replaces all of them, so get them with **Get Tree** first. They are in another `questions`, like `{"questions": [{"text": "What was the weight?"}]}`. Send `{}` to remove all of them. Has the same limits as in **Add Tree**. |
+  | `is_favorite` | No | If you want it to be first. Doesn't change when it was last `updated`. |
+
+  ## Response
+  One of these:
+  - `tree`: The tree after the change
+  - `problems`: Everything that is wrong, with the field it's about. Nothing was changed.
+    - `INVALID_INPUT`: A field isn't allowed
+    - `NOT_FOUND`: There is no tree with this UUID
+    - `UNAVAILABLE`: It's a tree of someone else. Only the owner can change it, so use **Copy Tree** instead.

@@ -1,0 +1,36 @@
+info:
+  name: Retry Answer
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.chat.v1.ChatService/RetryAnswer
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/chat/v1/chat.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "chat_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Asks for the last answer again, after the AI gave up. That's when the chat is `READY` and has a `problem`. Only in your own chat. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `chat_uuid` | Yes | Replace the zeros with a `uuid` from **Get Chats** |
+
+  ## Response
+  One of these:
+  - `chat`: The chat after the change. It's `ANSWERING`.
+  - `problems`: Why it didn't work
+    - `INVALID_INPUT`: The UUID isn't valid
+    - `NOT_FOUND`: There is no chat with this UUID, or it isn't yours
+    - `UNAVAILABLE`: The last message already has an answer, or the AI is still answering

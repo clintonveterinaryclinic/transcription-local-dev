@@ -15,6 +15,11 @@ services:
     - "127.0.0.1:8050:27017"
     volumes:
     - mongodb-data:/data/db
+    # The default can be 1024, and it crashes when it needs more
+    ulimits:
+      nofile:
+        soft: 64000
+        hard: 64000
     entrypoint:
     - bash
     - -c

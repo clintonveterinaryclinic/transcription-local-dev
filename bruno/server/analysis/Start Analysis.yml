@@ -1,0 +1,38 @@
+info:
+  name: Start Analysis
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.analysis.v1.AnalysisService/StartAnalysis
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/analysis/v1/analysis.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "transcription_uuid": "00000000-0000-0000-0000-000000000000",
+          "tree_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Starts answering the questions of a tree from a transcription. The answers can be wrong. Goes on when you leave, so use **Watch Analysis** to see them. Needs `STAFF` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `transcription_uuid` | Yes | Replace the zeros with a `uuid` from **Get Transcriptions**. It has to be stopped. |
+  | `tree_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Trees**. Can be anyone's. It's copied, so later changes to the tree don't change the analysis. |
+
+  ## Response
+  One of these:
+  - `analysis`: It's `RUNNING` now
+  - `problems`: Why it wasn't started
+    - `INVALID_INPUT`: A UUID isn't valid, or the tree has no questions
+    - `NOT_FOUND`: The transcription or the tree doesn't exist
+    - `UNAVAILABLE`: The recording isn't stopped, its last text isn't saved yet, or nothing was said

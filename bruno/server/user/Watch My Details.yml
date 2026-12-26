@@ -25,7 +25,8 @@ docs: |-
   No fields.
 
   ## Response
-  `details`: Your `uuid`, `username`, `first_name`, `last_name`, `alias`, `user_code`, `privileges`, and `state`.
+  - `details`: Your `uuid`, `username`, `first_name`, `last_name`, `alias`, `user_code`, `privileges`, and `state`
+  - `llm_context`: What the AI gets to know about you in a new chat. Only you get this. Left out if there isn't any.
 
   `privileges` may be left out if it's `NONE`, because that's the default value.
 

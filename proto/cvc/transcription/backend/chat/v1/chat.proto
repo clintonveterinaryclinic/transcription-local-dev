@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package cvc.transcription.backend.chat.v1;
+
+import "cvc/transcription/chat/v1/types.proto";
+
+// Runs on transcription-ai. The transcription server is the only client.
+// Nothing is saved there, so it needs the whole chat every time.
+service ChatBackend {
+  // Write the next answer in a chat. Sends it while it's being written. If it's busy,
+  // this waits for its turn.
+  // Ends with OK when the answer is complete, and otherwise with:
+  // - INVALID_ARGUMENT if the chat isn't valid
+  // - OUT_OF_RANGE if the chat is too long for the model. Trying again doesn't help.
+  // - RESOURCE_EXHAUSTED if too many chats are waiting
+  // - UNAVAILABLE if it's stopping, or can't answer right now
+  rpc Chat(ChatRequest) returns (stream ChatResponse);
+}
+
+message ChatRequest {
+  // All of it, in order. CONTEXT has to be first, and the last one has to be from the
+  // USER. The times aren't used.
+  repeated cvc.transcription.chat.v1.ChatChunk chunks = 1;
+}
+
+message ChatResponse {
+  // Goes after what was already sent
+  string text = 1;
+}

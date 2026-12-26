@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package cvc.transcription.tree.v1;
+
+import "cvc/transcription/tree/v1/types.proto";
+import "cvc/transcription/util/problem.proto";
+
+// Question trees. Every user has their own library, and everyone who is logged in can see
+// all of them. Making and changing them needs DOCTOR privileges or higher, and only the
+// owner can change a tree. Others can copy it.
+service TreeService {
+  // Watch the trees of everyone, without their questions. Sends all of them right away,
+  // then all of them again every time one changes. Sorted by name.
+  // Ends with UNAUTHENTICATED when this session does.
+  rpc WatchTrees(WatchTreesRequest) returns (stream WatchTreesResponse);
+
+  // Get a tree with its questions.
+  rpc GetTree(GetTreeRequest) returns (GetTreeResponse);
+
+  // Add a tree to your library. Needs DOCTOR privileges or higher.
+  rpc AddTree(AddTreeRequest) returns (AddTreeResponse);
+
+  // Copy a tree to your library, to change it. Can be anyone's, also your own. Later
+  // changes to one of them don't change the other. Needs DOCTOR privileges or higher.
+  rpc CopyTree(CopyTreeRequest) returns (CopyTreeResponse);
+
+  // Change your own tree. Only changes the fields that are sent. Needs DOCTOR privileges
+  // or higher.
+  rpc EditTree(EditTreeRequest) returns (EditTreeResponse);
+
+  // Delete your own tree. Can't be undone. Needs DOCTOR privileges or higher.
+  rpc DeleteTree(DeleteTreeRequest) returns (DeleteTreeResponse);
+}
+
+message WatchTreesRequest {}
+
+message WatchTreesResponse {
+  // Every tree, not only what changed. Empty if there are none.
+  repeated Tree trees = 1;
+}
+
+message GetTreeRequest {
+  string tree_uuid = 1;
+}
+
+message GetTreeResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Tree                                       tree     = 2;
+  }
+}
+
+message AddTreeRequest {
+  string            name        = 1;
+  optional string   description = 2;
+
+  // Can be empty, and added later
+  repeated Question questions   = 3;
+}
+
+message AddTreeResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Tree                                       tree     = 2;
+  }
+}
+
+message CopyTreeRequest {
+  string tree_uuid = 1;
+}
+
+message CopyTreeResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    // The new one
+    Tree                                       tree     = 2;
+  }
+}
+
+// So an empty list can be told apart from not changing them
+message QuestionList {
+  repeated Question questions = 1;
+}
+
+message EditTreeRequest {
+  string                tree_uuid   = 1;
+  optional string       name        = 2;
+
+  // Send an empty one to remove it
+  optional string       description = 3;
+
+  // Replaces all of them
+  optional QuestionList questions   = 4;
+
+  // Doesn't change when it was last updated
+  optional bool         is_favorite = 5;
+}
+
+message EditTreeResponse {
+  oneof result {
+    cvc.transcription.util.problem.ProblemList problems = 1;
+    Tree                                       tree     = 2;
+  }
+}
+
+message DeleteTreeRequest {
+  string tree_uuid = 1;
+}
+
+message DeleteTreeResponse {
+  // Not set if the tree was deleted
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}

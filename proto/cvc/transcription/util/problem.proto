@@ -38,6 +38,13 @@ enum Field {
   LOW_PASS_HZ            = 17;
   URL                    = 18;
   TRANSCRIPTION_UUID     = 19;
+  CHAT_UUID              = 20;
+  TEXT                   = 21;
+  LLM_CONTEXT            = 22;
+  TREE_UUID              = 23;
+  DESCRIPTION            = 24;
+  QUESTIONS              = 25;
+  ANALYSIS_UUID          = 26;
 }
 
 enum ProblemType {

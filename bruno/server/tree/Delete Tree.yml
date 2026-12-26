@@ -1,0 +1,34 @@
+info:
+  name: Delete Tree
+  type: grpc
+  seq: 6
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.tree.v1.TreeService/DeleteTree
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/tree/v1/tree.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "tree_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Deletes your own question tree. This can't be undone. Admins can't delete the ones of others either. Needs `DOCTOR` privileges or higher, otherwise you get `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `tree_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Trees** |
+
+  ## Response
+  `problem`: Why it wasn't deleted. Not set if it was.
+  - `INVALID_INPUT`: The UUID isn't valid
+  - `NOT_FOUND`: There is no tree with this UUID
+  - `UNAVAILABLE`: It's a tree of someone else. Only the owner can delete it.

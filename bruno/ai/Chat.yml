@@ -1,0 +1,45 @@
+info:
+  name: Chat
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{ai-grpc-host}}:{{ai-grpc-port}}"
+  method: /cvc.transcription.backend.chat.v1.ChatBackend/Chat
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/backend/chat/v1/chat.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "chunks": [
+            {
+              "actor": "CONTEXT",
+              "text": "0:05 The heartbeat is a bit fast, 180.\n0:12 The temperature is normal."
+            },
+            {
+              "actor": "USER",
+              "text": "How was the heartbeat?"
+            }
+          ]
+        }
+  auth: inherit
+
+docs: |-
+  Writes the next answer in a chat, with the LLM. Doesn't need a session, because the transcription server is the one that uses this. Nothing is saved, so it needs the whole chat every time.
+
+  ## Request
+  `chunks`: All of the chat, in order. Each one has an `actor` and a `text`. The `time` isn't used.
+  - `CONTEXT`: What the AI knows. Only at the start.
+  - `USER`: The last one has to be from them
+  - `AI`: The answers before this one
+
+  ## Response
+  `text`: The next piece of the answer. Goes after what was already sent.
+
+  ## Ends with
+  - `OK`: The answer is complete
+  - `InvalidArgument`: The chat isn't valid
+  - `OutOfRange`: The chat is too long for the model
+  - `ResourceExhausted`: Too many chats are waiting
+  - `Unavailable`: It's stopping, there is no LLM, or it can't answer right now
