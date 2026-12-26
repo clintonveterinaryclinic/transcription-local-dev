@@ -1,0 +1,38 @@
+info:
+  name: Stream Audio
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{microphone-grpc-host}}:{{microphone-grpc-port}}"
+  method: /cvc.transcription.backend.microphone.v1.MicrophoneBackend/StreamAudio
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/backend/microphone/v1/microphone.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "microphone_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Streams the audio of a microphone, starting now, until you cancel it. Its settings are already applied. Doesn't need a session, because the transcription server is the one that uses this. Admins use **Stream Audio** in the `microphoneadmin` folder of the server.
+
+  Bruno can't play it, this only shows that audio is coming in.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `microphone_uuid` | Yes | Replace the zeros with a `uuid` from **Watch Available Microphones** |
+
+  ## Response
+  `chunk`:
+  - `samples`: At most 100 ms of audio. 16000 Hz, mono, 16-bit signed little endian.
+  - `first_sample`: How many samples came before this chunk. If it's higher than expected, the audio in between was lost.
+
+  ## Ends with
+  - `InvalidArgument`: The UUID isn't valid
+  - `NotFound`: The microphone isn't plugged in
+  - `Unavailable`: It was unplugged, or can't be used right now
+  - `ResourceExhausted`: There are too many streams

@@ -32,6 +32,18 @@ service MicrophoneAdmin {
   // that are sent. Audio that is being streamed changes right away. The microphone
   // server saves them, so it has to be online.
   rpc UpdateMicrophoneSettings(UpdateMicrophoneSettingsRequest) returns (UpdateMicrophoneSettingsResponse);
+
+  // Listen to a microphone, starting now, until the client cancels it.
+  // Ends with:
+  // - INVALID_ARGUMENT if a UUID isn't one
+  // - NOT_FOUND if the microphone server doesn't exist, or the microphone isn't
+  //   plugged in
+  // - UNAVAILABLE if the microphone server is offline, or the microphone is
+  //   unplugged later or can't be used right now
+  // - RESOURCE_EXHAUSTED if there are too many streams
+  // - PERMISSION_DENIED when this user isn't an admin anymore
+  // - UNAUTHENTICATED when this session ends
+  rpc StreamAudio(StreamAudioRequest) returns (stream StreamAudioResponse);
 }
 
 message WatchMicrophoneServersRequest {}
@@ -104,4 +116,14 @@ message UpdateMicrophoneSettingsResponse {
     // With the settings after the change
     Microphone                                 microphone = 2;
   }
+}
+
+message StreamAudioRequest {
+  // Needs both, because the UUID of a microphone is only unique within its server
+  string microphone_server_uuid = 1;
+  string microphone_uuid        = 2;
+}
+
+message StreamAudioResponse {
+  AudioChunk chunk = 1;
 }

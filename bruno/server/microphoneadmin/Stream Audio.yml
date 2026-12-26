@@ -1,0 +1,45 @@
+info:
+  name: Stream Audio
+  type: grpc
+  seq: 6
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.microphone.v1.MicrophoneAdmin/StreamAudio
+  methodType: server-streaming
+  protoFilePath: ../proto/cvc/transcription/microphone/v1/microphone.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "microphone_server_uuid": "00000000-0000-0000-0000-000000000000",
+          "microphone_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Listens to a microphone, starting now, until you cancel it. Its settings are already applied. The transcription server logs who listens. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
+
+  Bruno can't play it, this only shows that audio is coming in.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `microphone_server_uuid` | Yes | The microphone server it's plugged into, from **Watch Microphone Servers** |
+  | `microphone_uuid` | Yes | The microphone to listen to |
+
+  ## Response
+  `chunk`:
+  - `samples`: At most 100 ms of audio. 16000 Hz, mono, 16-bit signed little endian.
+  - `first_sample`: How many samples came before this chunk. If it's higher than expected, the audio in between was lost.
+
+  ## Ends with
+  - `InvalidArgument`: A UUID isn't valid
+  - `NotFound`: The microphone server doesn't exist, or the microphone isn't plugged in
+  - `Unavailable`: The microphone server is offline, or the microphone was unplugged or can't be used right now
+  - `ResourceExhausted`: There are too many streams
+  - `PermissionDenied`: You aren't an admin anymore
+  - `Unauthenticated`: Your session ended

@@ -10,7 +10,7 @@ This repo is how the other transcription repos share information. If it's a reso
 | Repo | Purpose |
 | --- | --- |
 | `transcription-server` | Users, recordings and transcriptions |
-| `transcription-microphone` | Finds the microphones that are plugged in. Will stream their audio later. |
+| `transcription-microphone` | Finds the microphones that are plugged in, and streams their audio |
 | `transcription-flutter-frontend` | Flutter frontend |
 
 They work together like this:
@@ -20,7 +20,7 @@ app  ──▶  transcription-server  ──▶  transcription-microphone (one f
                    ▼
                 MongoDB
 ```
-The app only talks to the transcription server. The transcription server stays connected to every microphone server that an admin added, and saves which microphones they have.
+The app only talks to the transcription server. The transcription server stays connected to every microphone server that an admin added, and saves which microphones they have. When an admin listens to a microphone, it passes the audio on.
 
 ## Forwarded Ports
 | Host Port | Protocol | Container | Service |

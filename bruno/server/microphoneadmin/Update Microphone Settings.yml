@@ -23,8 +23,6 @@ grpc:
   auth: inherit
 
 docs: |-
-  **Not written yet, so it returns `Unimplemented`.**
-
   Changes the settings of a microphone. The transcription server passes it on to the microphone server, which saves them. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**.
 
   Only the fields you send are changed, so leave out the ones that should stay the same.
