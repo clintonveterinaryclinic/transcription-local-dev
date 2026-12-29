@@ -29,6 +29,7 @@ docs: |-
   - `uuid`: Use it with **Logout Somewhere**
   - `expiration`: Seconds since 1970
   - `device`: Name that was sent with **Login**
+  - `is_this_session`: If it's the one that this request was made with
 
   ## When it ends
   - `Unauthenticated`: This session was logged out or expired, or you aren't active anymore

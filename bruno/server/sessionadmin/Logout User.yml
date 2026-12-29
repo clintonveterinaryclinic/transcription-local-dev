@@ -1,0 +1,33 @@
+info:
+  name: Logout User
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.auth.v1.SessionAdmin/LogoutUser
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/auth/v1/auth.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Ends all sessions of a user, for example if they lost a device. Doesn't touch their API keys, and they can log in again. To also stop that, use **Update User State**. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `user_uuid` | Yes | Replace the zeros with a `user_uuid` from **Watch Sessions** |
+
+  ## Response
+  `problem`: Not set if all of them were ended, also if there were none
+  - `INVALID_INPUT`: `user_uuid` isn't a UUID
+  - `NOT_FOUND`: The user doesn't exist

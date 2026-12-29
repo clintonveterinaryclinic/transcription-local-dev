@@ -24,6 +24,21 @@ service Auth {
   rpc LogoutEverywhere(LogoutEverywhereRequest) returns (LogoutEverywhereResponse);
 }
 
+// For managing the sessions of everyone. Every request needs ADMIN privileges, and also
+// works with an API key.
+service SessionAdmin {
+  // Watch the active sessions of everyone, grouped by user. Sends all of them right away,
+  // then all of them again when one changes or expires. Sorted by username.
+  // Ends with PERMISSION_DENIED when this user isn't an admin anymore.
+  rpc WatchSessions(WatchAllSessionsRequest) returns (stream WatchAllSessionsResponse);
+
+  // End one session of a user. Its streams end too.
+  rpc LogoutSession(LogoutSessionRequest) returns (LogoutSessionResponse);
+
+  // End all sessions of a user. Doesn't touch their API keys, and they can log in again.
+  rpc LogoutUser(LogoutUserRequest) returns (LogoutUserResponse);
+}
+
 message GetSessionsRequest {}
 
 message GetSessionsResponse {
@@ -53,5 +68,31 @@ message LogoutEverywhereResponse {
 message LogoutHereRequest {}
 
 message LogoutHereResponse {
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message WatchAllSessionsRequest {}
+
+message WatchAllSessionsResponse {
+  // Everyone who is logged in somewhere, not only what changed
+  repeated UserSessions users = 1;
+}
+
+message LogoutSessionRequest {
+  string user_uuid    = 1;
+  string session_uuid = 2;
+}
+
+message LogoutSessionResponse {
+  // Not set if the session was ended
+  optional cvc.transcription.util.problem.Problem problem = 1;
+}
+
+message LogoutUserRequest {
+  string user_uuid = 1;
+}
+
+message LogoutUserResponse {
+  // Not set if all of them were ended, also if there were none
   optional cvc.transcription.util.problem.Problem problem = 1;
 }

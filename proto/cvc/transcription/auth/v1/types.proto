@@ -11,4 +11,19 @@ message Session {
 
   // User provided device name
   string device = 3;
+
+  // If it's the one that this request was made with
+  bool is_this_session = 4;
+}
+
+// Someone who is logged in somewhere
+message UserSessions {
+  string           user_uuid  = 1;
+  // Unique, and never changes
+  string           username   = 2;
+  string           first_name = 3;
+  string           last_name  = 4;
+
+  // At least one. The ones that expire first are at the top.
+  repeated Session sessions   = 5;
 }

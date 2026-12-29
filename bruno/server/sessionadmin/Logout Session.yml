@@ -1,0 +1,35 @@
+info:
+  name: Logout Session
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{server-grpc-host}}:{{server-grpc-port}}"
+  method: /cvc.transcription.auth.v1.SessionAdmin/LogoutSession
+  methodType: unary
+  protoFilePath: ../proto/cvc/transcription/auth/v1/auth.proto
+  metadata:
+    - name: "{{md-session}}"
+      value: "{{session-token}}"
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_uuid": "00000000-0000-0000-0000-000000000000",
+          "session_uuid": "00000000-0000-0000-0000-000000000000"
+        }
+  auth: inherit
+
+docs: |-
+  Ends one session of anyone. The app goes back to the login page on that device. Only for active users with `ADMIN` privileges. Everyone else gets `PermissionDenied`. Needs a session: set `session-token` in the `local` environment to the token from **Login**. Also works with an API key, see **Get This Api Key Details**.
+
+  ## Request
+  | Field | Required | Description |
+  | --- | --- | --- |
+  | `user_uuid` | Yes | Replace the zeros with a `user_uuid` from **Watch Sessions** |
+  | `session_uuid` | Yes | Replace the zeros with the `uuid` of one of their sessions |
+
+  ## Response
+  `problem`: Not set if the session was ended
+  - `INVALID_INPUT`: One of them isn't a UUID, `field` says which one
+  - `NOT_FOUND`: This user doesn't have a session with this UUID
